@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planes · Planos de andamio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--pn:#fff;--ink:#16191d;--mut:#5f6971;--ln:#dde1e5;--ln2:#c9cfd5;--acc:#d7261e;--accs:#fdeceb;--ok:#1d8a47;--oks:#e6f5ec;--warn:#9a6700;--warns:#fff6dd;--bad:#c42a20;--bads:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,"Segoe UI",sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--pn);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font-size:16px}
+.top nav{display:flex;align-items:center;gap:10px}
+.lnk{font-weight:600;text-decoration:none;color:var(--mut);padding:8px 10px;border-radius:7px}
+.lnk:hover{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1140px;margin:0 auto;padding:40px 20px 60px}
+.hero{text-align:center;max-width:680px;margin:0 auto 32px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--mut);font-size:16px}
+.state{max-width:680px;margin:0 auto 28px;padding:12px 16px;border-radius:10px;background:var(--pn);border:1px solid var(--ln);text-align:center;font-size:14px}
+.state:empty{display:none}
+.state.ok{background:var(--oks);border-color:#bfe5cd;color:#145c31}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{position:relative;display:flex;flex-direction:column;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:24px 20px 20px}
+.card.best{border:2px solid var(--acc);box-shadow:0 12px 30px rgba(215,38,30,.12)}
+.card.dark{background:#16191d;color:#fff;border-color:#16191d}
+.tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.card h2{margin:0;font-size:16px}
+.card .d{color:var(--mut);font-size:13px;margin:2px 0 14px}
+.card.dark .d{color:#aab3bb}
+.price{display:flex;align-items:baseline;gap:4px;margin-bottom:4px}
+.price small{font-size:18px;font-weight:700}
+.price b{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.save{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);background:var(--oks);padding:2px 8px;border-radius:999px;margin-bottom:12px}
+.card.dark .save{color:#ffd9d6;background:rgba(215,38,30,.25)}
+.per{font-size:13px;color:var(--mut);margin-bottom:12px}
+.card.dark .per{color:#aab3bb}
+ul{list-style:none;padding:0;margin:4px 0 20px;display:grid;gap:8px;font-size:14px;flex:1}
+li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}
+li::before{content:"";width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--oks) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.5 7.2 6 9.5l4.5-5' fill='none' stroke='%231d8a47' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
+.card.dark li::before{background-color:rgba(255,255,255,.12)}
+.btn{min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--ln2);background:var(--pn);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;width:100%}
+.btn:hover{background:var(--bg)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p:hover{background:#b81f18}
+.card.dark .btn{background:#fff;color:#16191d;border-color:#fff}
+.how{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.how b{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.how b span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-size:12px}
+.how p{margin:0;color:var(--mut);font-size:14px}
+h3{font-size:18px;margin:44px 0 12px}
+.tbl{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfc}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.pendiente{background:var(--warns);color:var(--warn)}
+.pill.aprobado{background:var(--oks);color:var(--ok)}
+.pill.rechazado{background:var(--bads);color:var(--bad)}
+.legal{margin-top:36px;font-size:12px;color:var(--mut);text-align:center;max-width:760px;margin-left:auto;margin-right:auto}
+/* ventana de pago */
+.pay{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:600px){.pay{grid-template-columns:minmax(0,1fr)}}
+.pay img.qr{width:100%;border-radius:12px;display:block}
+.amt{background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.amt small{display:block;color:var(--mut);font-size:12px}
+.amt b{font-size:26px}
+.steps{margin:0 0 12px;padding-left:18px;font-size:14px;color:#2b3137}
+.steps li{display:list-item;margin-bottom:4px}
+.steps li::before{display:none}
+.drop{display:grid;place-items:center;gap:6px;min-height:120px;border:2px dashed var(--ln2);border-radius:12px;background:#fafbfc;cursor:pointer;text-align:center;padding:12px;color:var(--mut);font-size:14px}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--accs)}
+.drop img{max-height:180px;max-width:100%;border-radius:8px}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#d7261e"/><path d="M8 24V6M22 24V6M8 10h14M8 17h14M8 24h14M8 10l14 7M8 17l14 7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><b>Planos de andamio</b></a>
+  <nav><a class="lnk" href="index.html">Abrir el programa</a><div id="acct"></div></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Láminas de andamio listas en minutos</h1>
+    <p>Plantas, elevaciones, cálculo de carga por apoyo, lista de materiales, rótulo, fotos, firma y sello. Descarga en PDF y DXF para AutoCAD. Tus planos quedan guardados en la nube.</p>
+  </section>
+  <div class="state" id="state"></div>
+
+  <section class="grid" aria-label="Planes">
+    <article class="card">
+      <h2>1 mes</h2><p class="d">Para un proyecto puntual</p>
+      <div class="price"><small>S/</small><b>100</b></div><div class="per">pago único · 30 días</div>
+      <ul><li>Planos ilimitados</li><li>Descargas PDF, DXF y SVG</li><li>Planos guardados en la nube</li><li>Fotos, firma, logo y sello</li></ul>
+      <button class="btn" data-plan="m1">Elegir 1 mes</button>
+    </article>
+    <article class="card">
+      <h2>2 meses</h2><p class="d">Para obras más largas</p>
+      <div class="price"><small>S/</small><b>160</b></div><span class="save">Ahorras S/ 40</span><div class="per">S/ 80 al mes</div>
+      <ul><li>Todo lo del plan de 1 mes</li><li>60 días de acceso</li><li>Editor CAD incluido</li></ul>
+      <button class="btn" data-plan="m2">Elegir 2 meses</button>
+    </article>
+    <article class="card best">
+      <span class="tag">El más conveniente</span>
+      <h2>3 meses</h2><p class="d">Para empresas con obras continuas</p>
+      <div class="price"><small>S/</small><b>200</b></div><span class="save">Ahorras S/ 100</span><div class="per">S/ 67 al mes</div>
+      <ul><li>Todo lo del plan de 1 mes</li><li>90 días de acceso</li><li>Editor CAD incluido</li><li>El mejor precio por mes</li></ul>
+      <button class="btn p" data-plan="m3">Elegir 3 meses</button>
+    </article>
+    <article class="card dark">
+      <h2>Programa propio</h2><p class="d">El programa es tuyo, con tu marca</p>
+      <div class="price"><small>S/</small><b>3,000</b></div><div class="per">pago único · sin mensualidades</div>
+      <ul><li>Acceso permanente</li><li>Tu logo, colores y datos de empresa</li><li>Instalado en tu propio dominio</li><li>Notas y rótulo con tu formato</li></ul>
+      <button class="btn" data-plan="lic">Quiero el programa propio</button>
+    </article>
+  </section>
+
+  <section class="how" aria-label="Cómo pagar">
+    <div><b><span>1</span>Elige tu plan</b><p>Crea tu cuenta o inicia sesión y pulsa el plan que quieres.</p></div>
+    <div><b><span>2</span>Paga con Yape</b><p>Escanea el QR desde tu app de Yape y paga el monto exacto del plan.</p></div>
+    <div><b><span>3</span>Sube la captura</b><p>Adjunta la captura del pago. Revisamos y activamos tu plan, normalmente el mismo día.</p></div>
+  </section>
+
+  <section id="mis" hidden>
+    <h3>Mis pagos</h3>
+    <div class="tbl"><table><thead><tr><th>Fecha</th><th>Plan</th><th>Monto</th><th>Estado</th><th>Nota</th></tr></thead><tbody id="misT"></tbody></table></div>
+  </section>
+
+  <p class="legal">El cálculo de carga es referencial y no reemplaza la revisión de un ingeniero colegiado; el usuario es responsable de validar el diseño, la capacidad portante del apoyo y el montaje según el manual del fabricante. Los planes por tiempo dan acceso completo durante el periodo pagado y no se renuevan solos.</p>
+</main>
+
+<script src="cuenta.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), esc = Cuenta.esc;
+  const PL = { m1: { n: 'Acceso 1 mes', m: 100 }, m2: { n: 'Acceso 2 meses', m: 160 }, m3: { n: 'Acceso 3 meses', m: 200 }, lic: { n: 'Programa propio con tu marca', m: 3000 } };
+  Cuenta.insignia($('#acct'));
+  const money = n => 'S/ ' + Number(n).toLocaleString('es-PE');
+
+  async function misPagos() {
+    if (!Cuenta.user) { $('#mis').hidden = true; return; }
+    try {
+      const j = await Cuenta.api('mispagos');
+      $('#mis').hidden = !j.pagos.length;
+      $('#misT').innerHTML = j.pagos.map(p => `<tr><td>${esc(Cuenta.fecha(p.creado))}</td><td>${esc((PL[p.plan] || {}).n || p.plan)}</td><td>${money(p.monto)}</td><td><span class="pill ${esc(p.estado)}">${esc(p.estado)}</span></td><td>${esc(p.nota || '')}</td></tr>`).join('');
+    } catch (e) { }
+  }
+  Cuenta.onChange(u => {
+    const st = $('#state');
+    if (!u) { st.className = 'state'; st.textContent = 'Puedes probar el programa gratis. Para descargar las láminas necesitas un plan.'; }
+    else if (u.activo) { st.className = 'state ok'; st.textContent = 'Tu cuenta está activa: ' + Cuenta.estadoTexto(u) + '. Si compras otro plan, el tiempo se suma.'; }
+    else { st.className = 'state'; st.textContent = 'Hola' + (u.nombre ? ' ' + u.nombre.split(' ')[0] : '') + ': ' + Cuenta.estadoTexto(u).toLowerCase() + '. Elige un plan para descargar tus láminas.'; }
+    misPagos();
+  });
+
+  async function reducir(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', .82);
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  async function pagar(plan) {
+    if (!Cuenta.user) { const u = await Cuenta.ingresar({ titulo: 'Crea tu cuenta para continuar', motivo: 'El plan se activa en tu cuenta. Así tus planos quedan guardados.', registro: true }); if (!u) return; }
+    const p = PL[plan];
+    const m = Cuenta.modal(`
+      <h2>${esc(p.n)}</h2><p class="cu-sub">Paga con Yape y sube la captura. Activamos tu plan cuando verifiquemos el pago.</p>
+      <div class="pay">
+        <div><img class="qr" src="yape-qr.png" alt="Código QR de Yape para pagar"></div>
+        <div>
+          <div class="amt"><small>Monto a pagar</small><b>${money(p.m)}</b></div>
+          <ol class="steps"><li>Abre Yape y escanea el código QR.</li><li>Paga exactamente <b>${money(p.m)}</b>.</li><li>Toma una captura de la constancia y súbela aquí.</li></ol>
+          ${plan === 'lic' ? '<p class="note" style="margin:0 0 10px">Si el monto supera tu límite diario de Yape, puedes pagar en partes y subir una captura por cada parte; te contactaremos para coordinar la instalación con tu marca.</p>' : ''}
+          <label class="drop" id="drop" tabindex="0"><span id="dropT">Haz clic o arrastra aquí la captura del pago</span><input type="file" id="cap" accept="image/png,image/jpeg,image/webp" hidden></label>
+          <div class="cu-f"><label for="op">N° de operación (opcional)</label><input id="op" maxlength="40" inputmode="numeric"></div>
+          <p class="cu-err" id="err" role="alert"></p>
+        </div>
+      </div>
+      <div class="cu-acts"><button class="cu-btn" data-c>Cancelar</button><button class="cu-btn p" id="env" disabled>Enviar captura</button></div>`, true);
+    const q = s => m.box.querySelector(s);
+    let data = null;
+    const usar = async f => {
+      if (!f || !/^image\//.test(f.type)) { q('#err').textContent = 'Sube una imagen (JPG o PNG).'; return; }
+      try { data = await reducir(f); q('#dropT').innerHTML = `<img src="${data}" alt="Vista previa de la captura"><br>Cambiar captura`; q('#env').disabled = false; q('#err').textContent = ''; }
+      catch (e) { q('#err').textContent = 'No pude leer esa imagen.'; }
+    };
+    q('#cap').onchange = e => usar(e.target.files[0]);
+    const d = q('#drop');
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); q('#cap').click(); } });
+    d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+    d.addEventListener('dragleave', () => d.classList.remove('over'));
+    d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); usar(e.dataTransfer.files[0]); });
+    q('[data-c]').onclick = m.close;
+    q('#env').onclick = async () => {
+      q('#env').disabled = true; q('#err').textContent = '';
+      try {
+        await Cuenta.api('pagar', { plan, captura: data, operacion: q('#op').value.trim() });
+        m.close();
+        await Cuenta.dialogo({ titulo: '¡Captura recibida!', texto: 'Revisaremos tu pago y activaremos tu plan, normalmente el mismo día. Puedes ver el estado en "Mis pagos". Mientras tanto puedes seguir diseñando y guardando tus planos.', boton: 'Entendido', cancelar: '' });
+        misPagos();
+      } catch (e) { q('#err').textContent = e.message; q('#env').disabled = false; }
+    };
+  }
+  document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => pagar(b.dataset.plan));
+})();
+</script>
+</body>
+</html>

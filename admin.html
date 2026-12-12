@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administración · Planos de andamio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--pn:#fff;--ink:#16191d;--mut:#5f6971;--ln:#dde1e5;--ln2:#c9cfd5;--acc:#d7261e;--ok:#1d8a47;--oks:#e6f5ec;--warn:#9a6700;--warns:#fff6dd;--bad:#c42a20;--bads:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",sans-serif}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--pn);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand b{font-size:16px}.brand span{color:var(--mut);font-weight:500}
+.top nav{display:flex;align-items:center;gap:10px}
+.lnk{font-weight:600;text-decoration:none;color:var(--mut);padding:8px 10px;border-radius:7px}
+.lnk:hover{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px 16px}
+.kpi small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.kpi b{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.kpi.hl{border-color:#f0d48a;background:var(--warns)}
+.tabs{display:flex;gap:4px;padding:3px;background:#e7e9ec;border-radius:9px;width:max-content;margin-bottom:14px}
+.tabs button{min-height:34px;padding:0 16px;border:0;border-radius:6px;background:transparent;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pn);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar select,.bar input{height:36px;padding:0 10px;border:1px solid var(--ln2);border-radius:7px;font:inherit;background:var(--pn)}
+.bar input{width:260px}
+.tbl{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfc;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mut);font-size:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.pendiente,.pill.vencido{background:var(--warns);color:var(--warn)}
+.pill.aprobado,.pill.activo{background:var(--oks);color:var(--ok)}
+.pill.rechazado,.pill.bloqueado{background:var(--bads);color:var(--bad)}
+.pill.sin{background:#eef0f2;color:var(--mut)}
+.pill.lic{background:#16191d;color:#fff}
+.b{min-height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--ln2);background:var(--pn);font:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.b:hover{background:var(--bg)}
+.b.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.b.no{color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.gate{max-width:440px;margin:80px auto;text-align:center;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:28px}
+.gate h1{font-size:20px;margin:0 0 8px}
+.gate p{color:var(--mut);margin:0 0 16px}
+.cap{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:8px}
+.nota{width:100%;height:36px;padding:0 10px;border:1px solid var(--ln2);border-radius:7px;font:inherit;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#d7261e"/><path d="M8 24V6M22 24V6M8 10h14M8 17h14M8 24h14M8 10l14 7M8 17l14 7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><b>Planos de andamio <span>· Administración</span></b></a>
+  <nav><a class="lnk" href="index.html">Programa</a><a class="lnk" href="planes.html">Planes</a><div id="acct"></div></nav>
+</header>
+<main class="wrap" id="app"></main>
+
+<script src="cuenta.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), esc = Cuenta.esc, app = $('#app');
+  const PL = { m1: '1 mes', m2: '2 meses', m3: '3 meses', lic: 'Programa propio' };
+  const money = n => 'S/ ' + Number(n).toLocaleString('es-PE');
+  const fh = d => d ? new Date(d).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  let tab = 'pagos', estado = 'pendiente', busca = '';
+  Cuenta.insignia($('#acct'));
+
+  Cuenta.onChange(u => {
+    if (!u) { app.innerHTML = `<div class="gate"><h1>Panel de administración</h1><p>Inicia sesión con la cuenta de administrador.</p><button class="b ok" id="in" style="min-height:40px;padding:0 18px">Iniciar sesión</button></div>`; $('#in').onclick = () => Cuenta.ingresar(); return; }
+    if (!u.admin) { app.innerHTML = `<div class="gate"><h1>Sin permiso</h1><p>La cuenta ${esc(u.email)} no es administradora. El administrador se define en Vercel con la variable ADMIN_EMAILS.</p><a class="b" href="index.html" style="display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:inherit">Volver al programa</a></div>`; return; }
+    pintar();
+  });
+
+  async function pintar() {
+    app.innerHTML = `<section class="kpis" id="k"></section>
+      <div class="tabs" role="tablist"><button role="tab" data-t="pagos">Pagos</button><button role="tab" data-t="usuarios">Usuarios</button></div>
+      <div id="vista"></div>`;
+    app.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; vista(); } };
+    kpis(); vista();
+  }
+  async function kpis() {
+    try {
+      const r = await Cuenta.api('adm_resumen');
+      $('#k').innerHTML = [
+        ['Pagos por revisar', r.pendientes, r.pendientes > 0], ['Usuarios', r.usuarios], ['Con plan activo', r.activos],
+        ['Ingresos aprobados', money(r.ingresos)], ['Planos guardados', r.planos]].map(([t, v, hl]) => `<div class="kpi${hl ? ' hl' : ''}"><small>${t}</small><b>${esc(v)}</b></div>`).join('');
+    } catch (e) { $('#k').innerHTML = `<div class="kpi"><small>Error</small>${esc(e.message)}</div>`; }
+  }
+  function vista() {
+    app.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
+    tab === 'pagos' ? pagos() : usuarios();
+  }
+
+  async function pagos() {
+    const v = $('#vista');
+    v.innerHTML = `<div class="bar"><select id="est" aria-label="Estado"><option value="pendiente">Por revisar</option><option value="aprobado">Aprobados</option><option value="rechazado">Rechazados</option></select></div><div class="tbl"><div class="empty">Cargando…</div></div>`;
+    $('#est').value = estado; $('#est').onchange = e => { estado = e.target.value; pagos(); };
+    try {
+      const { pagos: ps } = await Cuenta.api('adm_pagos', { estado });
+      v.querySelector('.tbl').innerHTML = ps.length ? `<table><thead><tr><th>Fecha</th><th>Usuario</th><th>Plan</th><th>Monto</th><th>N° operación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${ps.map(p => `<tr>
+        <td>${esc(fh(p.creado))}</td><td><b>${esc(p.nombre || '—')}</b><small>${esc(p.email)}</small></td><td>${esc(PL[p.plan] || p.plan)}</td><td><b>${money(p.monto)}</b></td><td>${esc(p.operacion || '—')}</td>
+        <td><span class="pill ${esc(p.estado)}">${esc(p.estado)}</span>${p.nota ? `<small>${esc(p.nota)}</small>` : ''}</td>
+        <td><div class="acts"><button class="b" data-ver="${p.id}">Ver captura</button>${p.estado === 'pendiente' ? `<button class="b ok" data-ap="${p.id}">Aprobar</button><button class="b no" data-re="${p.id}">Rechazar</button>` : ''}</div></td></tr>`).join('')}</tbody></table>`
+        : `<div class="empty">${estado === 'pendiente' ? 'No hay pagos por revisar.' : 'No hay pagos en esta lista.'}</div>`;
+      v.querySelector('.tbl').onclick = e => {
+        const ver = e.target.closest('[data-ver]'), ap = e.target.closest('[data-ap]'), re = e.target.closest('[data-re]');
+        const p = ps.find(x => x.id === +((ver || ap || re || {}).dataset || {})[ver ? 'ver' : ap ? 'ap' : 're']);
+        if (p) revisar(p, ver ? null : !!ap);
+      };
+    } catch (e) { v.querySelector('.tbl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  }
+
+  async function revisar(p, aprobar) {
+    const m = Cuenta.modal(`<h2>Pago de ${esc(p.nombre || p.email)}</h2>
+      <p class="cu-sub">${esc(PL[p.plan] || p.plan)} · <b>${money(p.monto)}</b> · ${esc(fh(p.creado))}${p.operacion ? ' · Op. ' + esc(p.operacion) : ''}</p>
+      <div id="ci" class="empty">Cargando captura…</div>
+      ${p.estado === 'pendiente' ? `<input class="nota" id="nt" maxlength="200" placeholder="Nota para el usuario (opcional)">` : ''}
+      <div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button>${p.estado === 'pendiente' ? `<button class="cu-btn" data-r style="color:#c42a20">Rechazar</button><button class="cu-btn p" data-a style="background:#1d8a47;border-color:#1d8a47">Aprobar y activar plan</button>` : ''}</div>`, true);
+    const q = s => m.box.querySelector(s);
+    q('[data-c]').onclick = m.close;
+    try { const { captura } = await Cuenta.api('adm_captura', { id: p.id }); q('#ci').outerHTML = `<img class="cap" alt="Captura del pago" src="${esc(captura)}">`; }
+    catch (e) { q('#ci').textContent = e.message; }
+    const go = async ok => {
+      m.box.querySelectorAll('.cu-btn').forEach(b => b.disabled = true);
+      try { await Cuenta.api('adm_revisar', { id: p.id, aprobar: ok, nota: q('#nt') ? q('#nt').value : '' }); m.close(); kpis(); pagos(); }
+      catch (e) { alertar(e.message); m.box.querySelectorAll('.cu-btn').forEach(b => b.disabled = false); }
+    };
+    if (q('[data-a]')) { q('[data-a]').onclick = () => go(true); q('[data-r]').onclick = () => go(false); }
+    if (aprobar === true) q('[data-a]').focus(); if (aprobar === false) q('#nt').focus();
+  }
+
+  async function usuarios() {
+    const v = $('#vista');
+    v.innerHTML = `<div class="bar"><input id="q" type="search" placeholder="Buscar por correo o nombre" aria-label="Buscar usuario"></div><div class="tbl"><div class="empty">Cargando…</div></div>`;
+    const qi = $('#q'); qi.value = busca; let t;
+    qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { busca = qi.value; lista(); }, 300); };
+    const lista = async () => {
+      try {
+        const { usuarios: us } = await Cuenta.api('adm_usuarios', { q: busca });
+        const est = u => u.bloqueado ? ['bloqueado', 'Bloqueado'] : u.licencia ? ['lic', 'Licencia'] : (u.plan_hasta && new Date(u.plan_hasta) > new Date()) ? ['activo', 'Hasta ' + Cuenta.fecha(u.plan_hasta)] : u.plan_hasta ? ['vencido', 'Venció ' + Cuenta.fecha(u.plan_hasta)] : ['sin', 'Sin plan'];
+        v.querySelector('.tbl').innerHTML = us.length ? `<table><thead><tr><th>Usuario</th><th>Registro</th><th>Plan</th><th>Planos</th><th>Acciones</th></tr></thead><tbody>${us.map(u => { const [c, txt] = est(u); return `<tr>
+          <td><b>${esc(u.nombre || '—')}</b>${u.admin ? ' <span class="pill lic">admin</span>' : ''}<small>${esc(u.email)}</small></td><td>${esc(Cuenta.fecha(u.creado))}</td>
+          <td><span class="pill ${c}">${esc(txt)}</span></td><td>${u.planos}</td>
+          <td><div class="acts"><button class="b" data-u="${u.id}" data-x="sumar" data-m="1">+1 mes</button><button class="b" data-u="${u.id}" data-x="sumar" data-m="3">+3 meses</button><button class="b" data-u="${u.id}" data-x="licencia">Dar licencia</button><button class="b no" data-u="${u.id}" data-x="quitar">Quitar plan</button><button class="b no" data-u="${u.id}" data-x="${u.bloqueado ? 'desbloquear' : 'bloquear'}">${u.bloqueado ? 'Desbloquear' : 'Bloquear'}</button></div></td></tr>`; }).join('')}</tbody></table>`
+          : '<div class="empty">No hay usuarios con esa búsqueda.</div>';
+      } catch (e) { v.querySelector('.tbl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    };
+    v.querySelector('.tbl').onclick = async e => {
+      const b = e.target.closest('[data-x]'); if (!b) return;
+      const peligro = ['quitar', 'bloquear'].includes(b.dataset.x);
+      if (peligro && !await Cuenta.dialogo({ titulo: b.dataset.x === 'quitar' ? '¿Quitar el plan?' : '¿Bloquear la cuenta?', texto: b.dataset.x === 'quitar' ? 'El usuario ya no podrá descargar hasta que pague otro plan. Sus planos guardados se conservan.' : 'El usuario no podrá iniciar sesión. Sus planos se conservan y puedes desbloquearlo después.', boton: 'Sí, continuar' })) return;
+      b.disabled = true;
+      try { await Cuenta.api('adm_usuario', { id: +b.dataset.u, accion: b.dataset.x, meses: +b.dataset.m || 1 }); kpis(); lista(); }
+      catch (x) { alertar(x.message); b.disabled = false; }
+    };
+    lista();
+  }
+  const alertar = t => Cuenta.dialogo({ titulo: 'No se pudo completar', texto: t, cancelar: '' });
+})();
+</script>
+</body>
+</html>

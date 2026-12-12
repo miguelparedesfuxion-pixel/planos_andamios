@@ -30,6 +30,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .seg button[aria-selected=true]{background:var(--pn);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .acts{display:flex;align-items:center;gap:6px;justify-self:end}
 .acts .lbl{font-size:12px;color:var(--mut);margin-right:4px}
+.acts .sep{width:1px;height:24px;background:var(--ln);margin:0 6px}
+.sync{font-size:12px;color:var(--mut)}
+.sync.ok{color:var(--ok)}
+.sync.err{color:var(--bad)}
+.mp-new{display:flex;gap:8px;margin-bottom:12px}
+.mp-new input{flex:1;height:40px;padding:0 12px;border:1px solid var(--ln2);border-radius:8px;font:inherit}
+.mp-list{border:1px solid var(--ln);border-radius:10px;max-height:52vh;overflow:auto}
+.mp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.mp-row:last-child{border-bottom:0}
+.mp-row.cur{background:#fdf5f4}
+.mp-row b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-row small{color:var(--mut);font-size:12px}
+.mp-row .bb{flex-wrap:nowrap}
+.mp-empty{padding:24px;text-align:center;color:var(--mut)}
 .b{min-height:36px;padding:0 14px;border-radius:7px;border:1px solid var(--ln2);background:var(--pn);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
 .b:hover:not(:disabled){background:var(--sub)}
 .b.p{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -125,10 +139,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
   </div>
   <nav class="seg tabs" role="tablist" aria-label="Modo"><button role="tab" data-m="gen" aria-selected="true">Generar plano</button><button role="tab" data-m="cad" aria-selected="false">Editar en CAD</button></nav>
   <div class="acts">
+    <button class="b" id="misPl" type="button" title="Tus planos guardados en la nube">Mis planos</button>
+    <span class="sep"></span>
     <span class="lbl">Descargar</span>
     <button class="b p" id="dPdf" disabled>PDF</button>
     <button class="b" id="dDxf" disabled title="Para AutoCAD">DXF</button>
     <button class="b" id="dSvg" disabled>SVG</button>
+    <span class="sep"></span>
+    <div id="acct"></div>
   </div>
   <div id="msg" role="status">Preparando descargas…</div>
 </header>
@@ -227,6 +245,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
   <div class="tb">
     <div class="grp"><button id="zo" aria-label="Alejar">−</button><button id="zf">Ajustar</button><button id="zi" aria-label="Acercar">+</button></div>
     <span id="info"></span>
+    <span id="sync" class="sync"></span>
     <span class="chip" id="res" role="status"></span>
   </div>
   <div id="wrap"><svg id="sheet" viewBox="0 0 420 297" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -267,6 +286,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 
 
 
+<script src="cuenta.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script>window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
 <script>
@@ -585,6 +605,7 @@ function render(){
   $('s4').textContent=(S.num||'sin número')+' · rev. '+(S.rev||'0');
   $('s5').textContent='1/'+last.G.den+' · '+(S.ori==='v'?'vertical':'horizontal')+(S.sello?' · con sello':'');
   $('s6').textContent=nImg+' foto(s)'+(IMG.firma?' · firma':'')+(IMG.logo?' · logo':'');
+  if(window.__cambio)window.__cambio();
 }
 function fill(){for(const el of document.querySelectorAll('[data-k]')){const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]??''}}
 $('form').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;S[k]=el.type==='checkbox'?el.checked:el.value;save();render()});
@@ -628,9 +649,18 @@ const msg=t=>{$('msg').textContent=t};
 function localSave(name,data){const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 async function doSave(name,data){if(!DL){localSave(name,data);return}try{await DL.save({filename:name,data});msg('')}catch(e){msg(e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e&&e.code||'error')+').')}}
 const prep=()=>{if(typeof mode!=='undefined'&&mode==='cad'){P=E.map(p=>({...p}));return cden()}return build().G.den};
-$('dPdf').onclick=async()=>{if(!window.jspdf){msg('El generador de PDF necesita internet; conéctate y recarga la página.');return}prep();try{doSave(fileBase()+'.pdf',await toPDF())}catch(e){msg('No se pudo crear el PDF: '+(e&&e.message||e))}};
-$('dSvg').onclick=()=>{prep();doSave(fileBase()+'.svg',fullSVG())};
-$('dDxf').onclick=()=>{const d=prep(),txt=toDXF(d);if(DL)doSave(fileBase()+'_DXF.zip',zip(fileBase()+'.dxf',txt));else doSave(fileBase()+'.dxf',new Blob([txt],{type:'application/dxf'}))};
+// Las descargas necesitan una cuenta con plan activo (solo cuando la página se sirve desde el sitio web).
+const ONLINE=/^https?:$/.test(location.protocol);
+async function puedeDescargar(){
+  if(!ONLINE||!window.Cuenta)return true;
+  if(!Cuenta.listo)await Cuenta.refrescar();
+  if(!Cuenta.user){const u=await Cuenta.ingresar({titulo:'Inicia sesión para descargar',motivo:'Crea una cuenta o ingresa. Tus planos quedarán guardados en la nube.'});if(!u)return false}
+  if(!Cuenta.user.activo){await Cuenta.dialogo({titulo:'Activa un plan para descargar',texto:'Puedes diseñar y guardar planos gratis. Para descargar el PDF, el DXF o el SVG necesitas un plan activo: desde S/ 100 por un mes.',boton:'Ver planes',href:'planes.html',cancelar:'Ahora no'});return false}
+  return true;
+}
+$('dPdf').onclick=async()=>{if(!await puedeDescargar())return;if(!window.jspdf){msg('El generador de PDF necesita internet; conéctate y recarga la página.');return}prep();try{doSave(fileBase()+'.pdf',await toPDF())}catch(e){msg('No se pudo crear el PDF: '+(e&&e.message||e))}};
+$('dSvg').onclick=async()=>{if(!await puedeDescargar())return;prep();doSave(fileBase()+'.svg',fullSVG())};
+$('dDxf').onclick=async()=>{if(!await puedeDescargar())return;const d=prep(),txt=toDXF(d);if(DL)doSave(fileBase()+'_DXF.zip',zip(fileBase()+'.dxf',txt));else doSave(fileBase()+'.dxf',new Blob([txt],{type:'application/dxf'}))};
 const enable=()=>{for(const id of['dPdf','dDxf','dSvg'])$(id).disabled=false;msg('')};
 if(location.protocol==='file:'||!(window.claude&&window.claude.use))enable();else{window.claude.use('downloads').then(d=>{DL=d;if(d)enable();else msg('Las descargas solo funcionan al abrir esta página en claude.ai con tu cuenta.')}).catch(()=>msg('Las descargas no están disponibles en esta vista.'))}
 /* ---------- CAD editor ---------- */
@@ -640,7 +670,7 @@ const C2={ortho:false,grid:false,osnap:true};
 const cden=()=>+$('cden').value||100;
 let gid=1;
 try{const o=JSON.parse(localStorage.getItem('andamio-cad')||'null');if(o){E=o.E||[];$('cden').value=o.den||100;gid=o.gid||1}}catch(e){}
-const persist=()=>{try{localStorage.setItem('andamio-cad',JSON.stringify({E,den:cden(),gid}))}catch(e){}};
+const persist=()=>{try{localStorage.setItem('andamio-cad',JSON.stringify({E,den:cden(),gid}))}catch(e){}if(window.__cambio)window.__cambio()};
 const push=()=>{U.push(JSON.stringify(E));if(U.length>150)U.shift();Rd=[]};
 const undo=()=>{if(!U.length)return;Rd.push(JSON.stringify(E));E=JSON.parse(U.pop());sel.clear();draw();persist()};
 const redo=()=>{if(!Rd.length)return;U.push(JSON.stringify(E));E=JSON.parse(Rd.pop());sel.clear();draw();persist()};
@@ -829,6 +859,83 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-m]')
 setTog('osnap',true);setTool('sel');draw();
 try{if(localStorage.getItem('andamio-mode')==='cad')setMode('cad')}catch(e){}
 new ResizeObserver(()=>{if(mode==='cad'){vb.h=vb.w*(cad.clientHeight||1)/(cad.clientWidth||1);setVB()}}).observe(cad);
+
+/* ---------- cuenta y planos en la nube ---------- */
+if(!ONLINE||!window.Cuenta){for(const el of[$('misPl'),$('acct'),...document.querySelectorAll('.acts .sep')])el.hidden=true}
+else{
+  const syncEl=$('sync');
+  const setSync=(t,cls='')=>{syncEl.textContent=t;syncEl.className='sync '+cls};
+  let cur=null;try{cur=JSON.parse(localStorage.getItem('andamio-cur')||'null')}catch(e){}
+  const setCur=c=>{cur=c;try{c?localStorage.setItem('andamio-cur',JSON.stringify(c)):localStorage.removeItem('andamio-cur')}catch(e){}};
+  let aplicando=false,timer=null,guardando=false,pendiente=false;
+  const nombreSugerido=()=>{const M=last.M;return (S.num?S.num+' – ':'')+'Andamio '+f2(M.xs[M.nX]/100)+' × '+f2(M.ys[M.nY]/100)+' × H '+f2(M.H/100)};
+  const foto=()=>({v:1,S,IMG,cad:{E,den:cden(),gid}});
+  const hora=()=>new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+  async function guardarNube(nombre,nuevo){
+    if(guardando){pendiente=true;return}
+    guardando=true;setSync('Guardando…');
+    try{
+      const j=await Cuenta.api('guardar',{id:nuevo?null:cur&&cur.id,nombre:nombre||(cur&&cur.nombre)||nombreSugerido(),data:foto()});
+      setCur({id:j.plano.id,nombre:j.plano.nombre,uid:Cuenta.user.id});
+      setSync('Guardado en tu cuenta · '+hora(),'ok');
+    }catch(e){setSync('No se pudo guardar: '+e.message,'err');if(e.status===401)Cuenta.refrescar()}
+    finally{guardando=false;if(pendiente){pendiente=false;programar()}}
+  }
+  function programar(){clearTimeout(timer);timer=setTimeout(()=>guardarNube(),2500);setSync('Cambios sin guardar…')}
+  window.__cambio=()=>{
+    if(aplicando||!Cuenta.listo)return;
+    if(!Cuenta.user){setSync('Guardado solo en este navegador');return}
+    if(cur&&cur.uid===Cuenta.user.id)programar();
+    else setSync('Este plano no está en tu cuenta · usa "Mis planos" para guardarlo');
+  };
+  function aplicar(data){
+    aplicando=true;
+    try{
+      S=Object.assign({},DEF,data.S||{});IMG=data.IMG&&typeof data.IMG==='object'?data.IMG:{};
+      save();saveImg();
+      const c=data.cad||{};E=Array.isArray(c.E)?c.E:[];gid=c.gid||1;$('cden').value=c.den||100;U=[];Rd=[];sel.clear();
+      try{localStorage.setItem('andamio-cad',JSON.stringify({E,den:cden(),gid}))}catch(e){}
+      fill();thumbs();render();draw();if(mode==='cad')zoomExt();
+    }finally{aplicando=false}
+  }
+  async function abrirMisPlanos(){
+    if(!Cuenta.user){const u=await Cuenta.ingresar({titulo:'Mis planos',motivo:'Ingresa para guardar tus planos en la nube y abrirlos desde cualquier computadora.'});if(!u)return}
+    const e=Cuenta.esc;
+    const m=Cuenta.modal(`<h2>Mis planos</h2><p class="cu-sub">Se guardan en tu cuenta y se actualizan solos mientras trabajas.</p>
+      <div class="mp-new"><input id="mpN" maxlength="120" aria-label="Nombre del plano"><button class="cu-btn p" id="mpS">${cur&&cur.uid===Cuenta.user.id?'Guardar':'Guardar en mi cuenta'}</button></div>
+      <div class="bb" style="margin:-4px 0 12px"><button class="sb" id="mpC">Guardar como copia nueva</button><button class="sb" id="mpB">Empezar un plano nuevo</button></div>
+      <div class="mp-list" id="mpL"><div class="mp-empty">Cargando…</div></div>
+      <div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button></div>`,true);
+    const q=s=>m.box.querySelector(s);
+    q('#mpN').value=(cur&&cur.uid===Cuenta.user.id&&cur.nombre)||nombreSugerido();
+    q('[data-c]').onclick=m.close;
+    const lista=async()=>{
+      try{
+        const j=await Cuenta.api('planos');
+        q('#mpL').innerHTML=j.planos.length?j.planos.map(p=>`<div class="mp-row${cur&&cur.id===p.id?' cur':''}"><div><b>${e(p.nombre)}</b><small>${cur&&cur.id===p.id?'Abierto ahora · ':''}Modificado ${e(new Date(p.actualizado).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}))}</small></div><div class="bb"><button class="sb" data-o="${p.id}">Abrir</button><button class="sb" data-d="${p.id}">Borrar</button></div></div>`).join(''):'<div class="mp-empty">Aún no tienes planos guardados.</div>';
+      }catch(x){q('#mpL').innerHTML=`<div class="mp-empty">${e(x.message)}</div>`}
+    };
+    q('#mpS').onclick=async()=>{await guardarNube(q('#mpN').value.trim(),!(cur&&cur.uid===Cuenta.user.id));q('#mpS').textContent='Guardar';lista()};
+    q('#mpC').onclick=async()=>{await guardarNube(q('#mpN').value.trim()+' (copia)',true);lista()};
+    q('#mpB').onclick=()=>{setCur(null);aplicar({S:{fecha:today}});setSync('Plano nuevo · guárdalo en "Mis planos"');m.close()};
+    q('#mpL').onclick=async ev=>{
+      const o=ev.target.closest('[data-o]'),d=ev.target.closest('[data-d]');
+      if(o){o.disabled=true;try{const j=await Cuenta.api('plano',{id:+o.dataset.o});aplicar(j.plano.data||{});setCur({id:j.plano.id,nombre:j.plano.nombre,uid:Cuenta.user.id});setSync('Abierto: '+j.plano.nombre,'ok');m.close()}catch(x){o.disabled=false;setSync(x.message,'err')}}
+      if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='¿Seguro? Borrar';return}
+        try{await Cuenta.api('borrar',{id:+d.dataset.d});if(cur&&cur.id===+d.dataset.d)setCur(null);lista()}catch(x){setSync(x.message,'err')}}
+    };
+    lista();
+  }
+  $('ej').addEventListener('click',()=>{clearTimeout(timer);setCur(null);if(Cuenta.user)setSync('Ejemplo cargado · guárdalo en "Mis planos" si quieres conservarlo')});
+  $('misPl').onclick=abrirMisPlanos;
+  Cuenta.insignia($('acct'),{misPlanos:abrirMisPlanos});
+  Cuenta.onChange(u=>{
+    if(cur&&(!u||cur.uid!==u.id))setCur(null);
+    if(!u)setSync('Guardado solo en este navegador');
+    else if(cur)setSync('Plano en tu cuenta: '+cur.nombre,'ok');
+    else setSync('Este plano no está en tu cuenta · usa "Mis planos" para guardarlo');
+  });
+}
 }
 </script>
 </body>
