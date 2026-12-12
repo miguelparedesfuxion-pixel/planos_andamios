@@ -1,4 +1,4 @@
-﻿Planos_andamio_CAD.html
+Planos_andamio_CAD.html
 node_modules/
-.vercel/
-
+.vercel
+.env*
