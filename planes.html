@@ -121,14 +121,14 @@ tr:last-child td{border-bottom:0}
       <h2>Programa propio</h2><p class="d">El programa es tuyo, con tu marca</p>
       <div class="price"><small>S/</small><b>3,000</b></div><div class="per">pago único · sin mensualidades</div>
       <ul><li>Acceso permanente</li><li>Tu logo, colores y datos de empresa</li><li>Instalado en tu propio dominio</li><li>Notas y rótulo con tu formato</li></ul>
-      <button class="btn" data-plan="lic">Quiero el programa propio</button>
+      <button class="btn" data-plan="lic">Conversar por WhatsApp</button>
     </article>
   </section>
 
   <section class="how" aria-label="Cómo pagar">
     <div><b><span>1</span>Elige tu plan</b><p>Crea tu cuenta o inicia sesión y pulsa el plan que quieres.</p></div>
     <div><b><span>2</span>Paga con Yape</b><p>Escanea el QR desde tu app de Yape y paga el monto exacto del plan.</p></div>
-    <div><b><span>3</span>Sube la captura</b><p>Adjunta la captura del pago. Revisamos y activamos tu plan, normalmente el mismo día.</p></div>
+    <div><b><span>3</span>Sube la captura</b><p>Adjunta la captura del pago. Revisamos y activamos tu plan, normalmente el mismo día. Para el programa propio, envíala por WhatsApp al 922 466 492.</p></div>
   </section>
 
   <section id="mis" hidden>
@@ -174,7 +174,27 @@ tr:last-child td{border-bottom:0}
     } finally { URL.revokeObjectURL(url); }
   }
 
+  const WHATSAPP = '51922466492';
+  function personalizado() {
+    const u = Cuenta.user;
+    const texto = 'Hola, quiero el Programa propio con mi marca (S/ 3,000) de Planos de andamio.' + (u ? ' Mi cuenta: ' + u.email + '.' : '') + ' Te envío la captura del pago por Yape.';
+    const wa = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
+    const m = Cuenta.modal(`
+      <h2>Programa propio con tu marca</h2><p class="cu-sub">Paga con Yape y envíanos la captura por WhatsApp. Ahí conversamos los detalles: tu logo, colores, dominio y la instalación.</p>
+      <div class="pay">
+        <div><img class="qr" src="yape-qr.png" alt="Código QR de Yape para pagar"></div>
+        <div>
+          <div class="amt"><small>Precio</small><b>${money(3000)}</b></div>
+          <ol class="steps"><li>Abre Yape y escanea el código QR.</li><li>Paga el monto acordado. Si supera tu límite diario de Yape, puedes pagar en partes.</li><li>Toma la captura de la constancia.</li><li>Pulsa el botón y envíala por WhatsApp al <b>922 466 492</b>.</li></ol>
+          <p class="note" style="margin:0">¿Tienes dudas antes de pagar? Escríbenos igual por WhatsApp y te explicamos todo.</p>
+        </div>
+      </div>
+      <div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button><a class="cu-btn p" style="background:#1fa855;border-color:#1fa855" href="${wa}" target="_blank" rel="noopener">Enviar captura por WhatsApp</a></div>`, true);
+    m.box.querySelector('[data-c]').onclick = m.close;
+  }
+
   async function pagar(plan) {
+    if (plan === 'lic') return personalizado();
     if (!Cuenta.user) { const u = await Cuenta.ingresar({ titulo: 'Crea tu cuenta para continuar', motivo: 'El plan se activa en tu cuenta. Así tus planos quedan guardados.', registro: true }); if (!u) return; }
     const p = PL[plan];
     const m = Cuenta.modal(`
@@ -184,7 +204,6 @@ tr:last-child td{border-bottom:0}
         <div>
           <div class="amt"><small>Monto a pagar</small><b>${money(p.m)}</b></div>
           <ol class="steps"><li>Abre Yape y escanea el código QR.</li><li>Paga exactamente <b>${money(p.m)}</b>.</li><li>Toma una captura de la constancia y súbela aquí.</li></ol>
-          ${plan === 'lic' ? '<p class="note" style="margin:0 0 10px">Si el monto supera tu límite diario de Yape, puedes pagar en partes y subir una captura por cada parte; te contactaremos para coordinar la instalación con tu marca.</p>' : ''}
           <label class="drop" id="drop" tabindex="0"><span id="dropT">Haz clic o arrastra aquí la captura del pago</span><input type="file" id="cap" accept="image/png,image/jpeg,image/webp" hidden></label>
           <div class="cu-f"><label for="op">N° de operación (opcional)</label><input id="op" maxlength="40" inputmode="numeric"></div>
           <p class="cu-err" id="err" role="alert"></p>
