@@ -4,166 +4,1011 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Administración · Planos de andamio</title>
+<title>Panel administrativo · PLANORA</title>
+<link rel="icon" href="img/planora-icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f4f6;--pn:#fff;--ink:#16191d;--mut:#5f6971;--ln:#dde1e5;--ln2:#c9cfd5;--acc:#d7261e;--ok:#1d8a47;--oks:#e6f5ec;--warn:#9a6700;--warns:#fff6dd;--bad:#c42a20;--bads:#fdecea}
+:root{--bg:#f4f5f7;--pn:#fff;--ink:#16191d;--mut:#5f6971;--ln:#e3e6ea;--ln2:#c9cfd5;--acc:#e0201a;--acc2:#b8150f;--accs:#fdecea;--side:#141619;--side2:#1d2024;
+  --ok:#1d8a47;--oks:#e6f5ec;--warn:#9a6700;--warns:#fff4d6;--bad:#c42a20;--bads:#fdecea;--sh:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.05)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",sans-serif}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.top{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--pn);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
-.brand b{font-size:16px}.brand span{color:var(--mut);font-weight:500}
-.top nav{display:flex;align-items:center;gap:10px}
-.lnk{font-weight:600;text-decoration:none;color:var(--mut);padding:8px 10px;border-radius:7px}
-.lnk:hover{background:var(--bg);color:var(--ink)}
-.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
-@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px 16px}
-.kpi small{display:block;color:var(--mut);font-size:12px;font-weight:500}
-.kpi b{font-size:26px;font-weight:800;letter-spacing:-.01em}
-.kpi.hl{border-color:#f0d48a;background:var(--warns)}
-.tabs{display:flex;gap:4px;padding:3px;background:#e7e9ec;border-radius:9px;width:max-content;margin-bottom:14px}
-.tabs button{min-height:34px;padding:0 16px;border:0;border-radius:6px;background:transparent;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--pn);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.bar select,.bar input{height:36px;padding:0 10px;border:1px solid var(--ln2);border-radius:7px;font:inherit;background:var(--pn)}
-.bar input{width:260px}
-.tbl{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:middle}
-th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfc;white-space:nowrap}
-tr:last-child td{border-bottom:0}
-td small{display:block;color:var(--mut);font-size:12px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.pill.pendiente,.pill.vencido{background:var(--warns);color:var(--warn)}
-.pill.aprobado,.pill.activo{background:var(--oks);color:var(--ok)}
-.pill.rechazado,.pill.bloqueado{background:var(--bads);color:var(--bad)}
-.pill.sin{background:#eef0f2;color:var(--mut)}
-.pill.lic{background:#16191d;color:#fff}
-.b{min-height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--ln2);background:var(--pn);font:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+button{font:inherit}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+/* ---------- estructura ---------- */
+.shell{display:grid;grid-template-columns:268px 1fr;min-height:100vh;background:linear-gradient(90deg,var(--side) 268px,transparent 268px)}
+.side{position:sticky;top:0;height:100vh;background:var(--side);color:#e9ebee;display:flex;flex-direction:column;overflow:hidden;z-index:30}
+.side::before{content:"";position:absolute;left:-60px;top:-40px;width:150px;height:110px;background:var(--acc);transform:rotate(-38deg);opacity:.95;pointer-events:none}
+.side::after{content:"";position:absolute;inset:auto 0 0 0;height:230px;pointer-events:none;opacity:.22;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 268 230' fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M40 230V110l50-30 50 30v120M90 80v150M140 140l50-25 40 20v95M190 115v115M40 140h100M40 170h100M40 200h100M140 170h90M140 200h90M65 110v120M115 110v120M165 128v102M210 125v105'/%3E%3C/svg%3E") bottom/100% no-repeat}
+.brand{position:relative;display:flex;align-items:center;gap:12px;padding:18px 18px 16px;text-decoration:none;color:#fff}
+.brand .lg{width:58px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.brand .lg img{width:50px;height:auto;display:block}
+.brand b{display:block;font-size:18px;font-weight:800;letter-spacing:.04em;line-height:1.1}.brand b span{color:#ff3b33}
+.brand small{display:block;color:#aab1b8;font-size:12px;font-weight:500}
+.nav{position:relative;flex:1;overflow:auto;padding:6px 12px 12px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;margin:2px 0;border-radius:10px;color:#d5d9dd;text-decoration:none;font-weight:500;font-size:14.5px;position:relative}
+.nav a:hover{background:var(--side2);color:#fff}
+.nav a[aria-current=page]{background:linear-gradient(90deg,var(--acc),#c9140e);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(224,32,26,.35)}
+.nav a .ct{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--acc);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.nav a[aria-current=page] .ct{background:#fff;color:var(--acc)}
+.side .promo{position:relative;margin:8px 14px 16px;padding:16px;border-radius:12px;background:rgba(20,22,25,.92);border:1px solid #2c3035;z-index:1}
+.side .promo b{display:block;font-size:15px}.side .promo p{margin:4px 0 12px;color:#aab1b8;font-size:12.5px}
+.side .promo a{display:inline-flex;align-items:center;min-height:34px;padding:0 16px;border-radius:17px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;font-size:13px}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.top{position:sticky;top:0;z-index:20;height:68px;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.top::after{content:"";position:absolute;right:0;top:0;width:70px;height:68px;background:linear-gradient(225deg,var(--acc) 0 22%,transparent 22.5%);pointer-events:none}
+.ib{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative;flex:none}
+.ib:hover{background:var(--bg)}
+.ib .ct{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+.srch{position:relative;flex:1;max-width:560px}
+.srch input{width:100%;height:42px;border:1px solid transparent;border-radius:21px;background:#eef0f3;padding:0 16px 0 44px;font:inherit;font-size:14px}
+.srch input:focus{outline:none;background:#fff;border-color:var(--ln2);box-shadow:0 0 0 3px var(--accs)}
+.srch>svg{position:absolute;left:15px;top:11px;color:var(--mut)}
+.drop{position:absolute;top:calc(100% + 8px);background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 14px 40px rgba(16,24,40,.16);padding:6px;z-index:40;max-height:70vh;overflow:auto}
+.srch .drop{left:0;right:0}
+.drop h6{margin:8px 10px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.drop button,.drop a{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:8px;text-align:left;cursor:pointer;color:var(--ink);text-decoration:none;font-size:13.5px}
+.drop button:hover,.drop a:hover{background:var(--bg)}
+.drop small{display:block;color:var(--mut);font-size:12px}
+.drop .vacio{padding:14px;color:var(--mut);text-align:center}
+.sp{flex:1}
+.who{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 4px;border:0;border-radius:24px;background:none;cursor:pointer;text-align:left;margin-right:46px}
+.who:hover{background:var(--bg)}
+.who b{display:block;font-size:14px;line-height:1.2}.who small{display:block;color:var(--mut);font-size:12px}
+.rel{position:relative}
+.menu{right:0;min-width:240px}
+.content{padding:24px;max-width:1500px;width:100%}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{margin:0;display:flex;align-items:center;gap:10px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.ph h1 svg{color:var(--acc);width:30px;height:30px;stroke-width:2.4}
+.ph p{margin:2px 0 0;color:var(--mut);font-size:15px}
+
+/* ---------- piezas ---------- */
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh)}
+.card>header{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}
+.card>header h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card>header h2 svg{color:var(--acc)}
+.card>header .sp{flex:1}
+.card .bd{padding:10px 18px 18px}
+.lnk{color:var(--acc);font-weight:600;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;background:none;border:0;cursor:pointer;padding:0}
+.lnk:hover{text-decoration:underline}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{padding:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;position:relative;overflow:hidden}
+.kpi .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--acc);color:#fff;grid-row:span 3}
+.kpi .ic.dk{background:var(--ink)}.kpi .ic.gr{background:var(--ok)}
+.kpi .ic svg{width:24px;height:24px}
+.kpi small{color:var(--mut);font-size:13px;font-weight:500}
+.kpi b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.kpi .dl{font-size:12.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:3px}
+.dl.up{color:var(--ok)}.dl.dn{color:var(--bad)}
+.kpi .spk{grid-column:2;width:100%;height:30px;margin-top:4px;display:block}
+.kpi .meter{height:6px;border-radius:3px;background:#eef0f2;margin-top:6px;overflow:hidden;width:100%}
+.kpi .meter i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.kpi.hl{border-color:#f3c0bc}
+.g3{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1.15fr) minmax(0,.9fr);gap:14px;margin-bottom:16px}
+.g3b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.seg{display:inline-flex;gap:2px;padding:3px;background:#eceef1;border-radius:9px}
+.seg button{min-height:30px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--mut);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+select.sel,input.inp{height:38px;padding:0 12px;border:1px solid var(--ln2);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+input.inp{width:280px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--ln2);background:#fff;color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap;text-decoration:none}
 .b:hover{background:var(--bg)}
+.b svg{width:17px;height:17px}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff}.b.p:hover{background:var(--acc2)}
 .b.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .b.no{color:var(--bad)}
+.b.sm{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.b:disabled{opacity:.5;cursor:wait}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tbl{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfc;white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mut);font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#fafbfc}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--oks);color:var(--ok);border-color:#c5e6d2}
+.pill.warn{background:var(--warns);color:var(--warn);border-color:#f1dc9c}
+.pill.bad{background:var(--bads);color:var(--bad);border-color:#f4c4bf}
+.pill.mut{background:#eef0f2;color:var(--mut)}
+.pill.dk{background:var(--ink);color:#fff}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+.av.lg{width:56px;height:56px;font-size:20px}
+.urow{display:flex;align-items:center;gap:12px}
+.urow b{display:block;font-size:14px;line-height:1.25}.urow small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list>div{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.list>div:last-child{border-bottom:0}
+.list .urow{flex:1}
+.list time{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.empty{padding:36px 16px;text-align:center;color:var(--mut)}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qa button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:1px solid #f6d9d6;border-radius:12px;background:#fdf3f2;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer;text-align:center;padding:10px}
+.qa button:hover{background:#fbe6e4;border-color:#f0bcb7}
+.qa svg{width:26px;height:26px;color:var(--acc)}
+.hb{display:flex;align-items:center;gap:10px;margin:10px 0}
+.hb span{width:128px;font-size:13px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb div{flex:1;height:14px;border-radius:4px;background:#f0f1f3;overflow:hidden}
+.hb i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0;min-width:2px}
+.hb b{width:84px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;flex:none}
+.hb b small{color:var(--mut);font-weight:500}
+.hero{background:var(--side);color:#fff;border-color:#000;position:relative;overflow:hidden;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px}
+.hero::before{content:"";position:absolute;right:-70px;top:-60px;width:220px;height:150px;background:var(--acc);transform:rotate(30deg)}
+.hero .tr{position:absolute;left:20px;top:22px;width:44px;height:44px;color:#f6b73c}
+.hero h3{margin:0 0 6px;font-size:19px;position:relative}
+.hero p{margin:0 0 16px;color:#c9ced3;font-size:13.5px;position:relative;max-width:290px}
+.hero .bars{position:relative;align-self:flex-end;display:flex;align-items:flex-end;gap:6px;opacity:.9;margin:0 0 16px}
+.hero .bars i{width:14px;background:linear-gradient(var(--acc),#7a0d09);border-radius:3px 3px 0 0}
+.hero .b{align-self:flex-start;position:relative;border:0}
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .ax{font-size:11.5px;fill:var(--mut)}
+.chart .gl{stroke:#eceef1;stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:#16191d;color:#fff;border-radius:8px;padding:7px 10px;font-size:12.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2);transform:translate(-50%,-100%);margin-top:-12px;z-index:5}
+.tip b{display:block;font-size:14px}
+.pc{padding:18px}
+.pc h3{margin:0;font-size:16px}.pc .pr{font-size:28px;font-weight:800;margin:6px 0 10px}.pc .pr small{font-size:14px;color:var(--mut);font-weight:600}
+.pc dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:13.5px}.pc dt{color:var(--mut)}.pc dd{margin:0;font-weight:700;text-align:right}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+.thread{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;padding:4px 2px 10px}
+.msg{max-width:85%;padding:10px 12px;border-radius:12px;background:#f1f2f4;white-space:pre-wrap;word-wrap:break-word}
+.msg.adm{align-self:flex-end;background:#fdecea}
+.msg small{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}
+textarea.ta{width:100%;min-height:90px;padding:10px 12px;border:1px solid var(--ln2);border-radius:9px;font:inherit;resize:vertical}
+.an{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--ln)}
+.an:last-child{border-bottom:0}
+.an .tx{flex:1}.an .tx b{display:block;font-size:15px}.an .tx p{margin:3px 0 6px;color:var(--mut)}
+.sw{position:relative;width:42px;height:24px;flex:none;appearance:none;-webkit-appearance:none;background:#cfd4d9;border-radius:12px;cursor:pointer;transition:background .15s;margin:0}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw:checked{background:var(--ok)}.sw:checked::after{left:21px}
+.dg{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13.5px;margin:0}.dg dt{color:var(--mut)}.dg dd{margin:0;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
-.empty{padding:40px;text-align:center;color:var(--mut)}
-.gate{max-width:440px;margin:80px auto;text-align:center;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:28px}
-.gate h1{font-size:20px;margin:0 0 8px}
-.gate p{color:var(--mut);margin:0 0 16px}
-.cap{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:8px}
-.nota{width:100%;height:36px;padding:0 10px;border:1px solid var(--ln2);border-radius:7px;font:inherit;margin-top:10px}
+.cap{max-width:100%;max-height:62vh;display:block;margin:0 auto;border-radius:8px}
+.nota{width:100%;height:38px;padding:0 10px;border:1px solid var(--ln2);border-radius:8px;font:inherit;margin-top:12px}
+.cu-box.xl{width:min(860px,100%)}
+.mtabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin:16px 0 10px}
+.mtabs button{border:0;background:none;padding:8px 12px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.mtabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.mini{max-height:300px;overflow:auto}
+.mini table th{position:sticky;top:0}
+
+/* acceso */
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:#fff}
+.login .lft{background:var(--side);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:56px;color:#fff}
+.login .lft::before{content:"";position:absolute;left:-90px;top:-70px;width:300px;height:190px;background:var(--acc);transform:rotate(-35deg)}
+.login .lft::after{content:"";position:absolute;right:-120px;bottom:-90px;width:360px;height:220px;background:var(--acc);transform:rotate(-35deg);opacity:.9}
+.login .lg{position:relative;background:#fff;border-radius:18px;padding:22px 26px;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.login .lg img{width:100%;display:block}
+.login .lft h2{position:relative;font-size:26px;margin:32px 0 6px;max-width:440px}
+.login .lft p{position:relative;color:#b9bfc5;max-width:420px;margin:0}
+.login .rgt{display:grid;place-items:center;padding:32px}
+.login form{width:min(380px,100%)}
+.login h1{font-size:26px;margin:0 0 4px}
+.login .sub{color:var(--mut);margin:0 0 20px}
+.login .cu-btn{width:100%;margin-top:18px;min-height:46px;font-size:15px}
+@media(max-width:900px){.login{grid-template-columns:1fr}.login .lft{padding:28px;min-height:auto}.login .lft h2,.login .lft p{display:none}.login .lg{max-width:260px;margin:0 auto}}
+
+@media(max-width:1350px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.g3 .qa-card{grid-column:span 2}.g3b{grid-template-columns:repeat(2,minmax(0,1fr))}.g3b .hero{grid-column:span 2;min-height:200px}}
+@media(max-width:1000px){
+  .shell{grid-template-columns:1fr;background:none}
+  .side{position:fixed;left:0;top:0;width:268px;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .shell.open .side{transform:none}
+  .shell.open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:25}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g3b,.g2,.grid4{grid-template-columns:1fr}.g3 .qa-card,.g3b .hero{grid-column:auto}
+  .who>span:not(.av){display:none}.who{margin-right:30px}
+}
+@media(min-width:1001px){#mn{display:none}}
+@media(max-width:600px){.content{padding:16px}.kpis{grid-template-columns:1fr}.top{padding:0 12px;gap:6px}.ph h1{font-size:24px}input.inp{width:100%}}
+.yp-t{display:block;margin:3px 0 0 40px;color:var(--mut);font-size:11.5px}.pill.yp{margin-left:6px}code.cp{background:#f3f4f6;border:1px solid var(--ln);border-radius:6px;padding:3px 8px;font-size:12.5px}
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#d7261e"/><path d="M8 24V6M22 24V6M8 10h14M8 17h14M8 24h14M8 10l14 7M8 17l14 7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><b>Planos de andamio <span>· Administración</span></b></a>
-  <nav><a class="lnk" href="index.html">Programa</a><a class="lnk" href="planes.html">Planes</a><div id="acct"></div></nav>
-</header>
-<main class="wrap" id="app"></main>
+<div id="root"></div>
 
 <script src="cuenta.js"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s), esc = Cuenta.esc, app = $('#app');
-  const PL = { m1: '1 mes', m2: '2 meses', m3: '3 meses', lic: 'Programa propio' };
-  const money = n => 'S/ ' + Number(n).toLocaleString('es-PE');
-  const fh = d => d ? new Date(d).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '';
-  let tab = 'pagos', estado = 'pendiente', busca = '';
-  Cuenta.insignia($('#acct'));
+  const esc = Cuenta.esc, root = document.getElementById('root');
+  const $ = s => document.querySelector(s);
+  const ICO = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6 6 0 0 1 3.5 6"/>',
+    card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+    crown: '<path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/>',
+    folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+    chart: '<path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/>',
+    cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z"/>',
+    headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="6.5" rx="1.5"/><rect x="17" y="13" width="4.5" height="6.5" rx="1.5"/><path d="M19 19.5a3.5 3.5 0 0 1-3.5 2.5H13"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+    dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    coins: '<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+    userplus: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+    mega: '<path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+    db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    pkg: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  };
+  const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
 
-  Cuenta.onChange(u => {
-    if (!u) { app.innerHTML = `<div class="gate"><h1>Panel de administración</h1><p>Inicia sesión con la cuenta de administrador.</p><button class="b ok" id="in" style="min-height:40px;padding:0 18px">Iniciar sesión</button></div>`; $('#in').onclick = () => Cuenta.ingresar(); return; }
-    if (!u.admin) { app.innerHTML = `<div class="gate"><h1>Sin permiso</h1><p>La cuenta ${esc(u.email)} no es administradora. El administrador se define en Vercel con la variable ADMIN_EMAILS.</p><a class="b" href="index.html" style="display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:inherit">Volver al programa</a></div>`; return; }
-    pintar();
+  const PL = { m1: 'Acceso 1 mes', m2: 'Acceso 2 meses', m3: 'Acceso 3 meses', lic: 'Programa propio', manual: 'Activado por admin' };
+  const money = n => 'S/ ' + Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const num = n => Number(n || 0).toLocaleString('es-PE');
+  const fh = d => d ? new Date(d).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+  const fd = d => d ? new Date(d).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+  const MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+  const bytes = b => { b = +b || 0; const u = ['B', 'KB', 'MB', 'GB']; let i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++ } return (i ? b.toFixed(b < 10 ? 1 : 0) : b) + ' ' + u[i]; };
+  function rel(d) {
+    if (!d) return '—';
+    const s = (Date.now() - new Date(d)) / 1000, hoy = new Date(); const dd = new Date(d);
+    if (s < 60) return 'Ahora';
+    if (s < 3600) return 'Hace ' + Math.floor(s / 60) + ' min';
+    const hm = dd.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    if (dd.toDateString() === hoy.toDateString()) return 'Hoy, ' + hm;
+    const ay = new Date(hoy); ay.setDate(hoy.getDate() - 1);
+    if (dd.toDateString() === ay.toDateString()) return 'Ayer, ' + hm;
+    return fd(d);
+  }
+  const AVC = ['#16191d', '#e0201a', '#5f6971', '#8c1410', '#2f3a44'];
+  const av = (u, lg) => { const n = (u.nombre || u.email || '?').trim(); const ini = n.split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase(); let h = 0; for (const c of (u.email || n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `<span class="av${lg ? ' lg' : ''}" style="background:${AVC[h % AVC.length]}" aria-hidden="true">${esc(ini)}</span>`; };
+  const urow = u => `<div class="urow">${av(u)}<div><b>${esc(u.nombre || '—')}</b><small>${esc(u.email)}</small></div></div>`;
+  function estU(u) {
+    if (u.bloqueado) return ['bad', 'Suspendido'];
+    if (u.licencia) return ['dk', 'Licencia'];
+    if (u.plan_hasta && new Date(u.plan_hasta) > new Date()) return ['ok', 'Activo'];
+    if (u.plan_hasta) return ['warn', 'Vencido'];
+    return ['mut', 'Sin plan'];
+  }
+  const pillU = u => { const [c, t] = estU(u); return `<span class="pill ${c}">${t}</span>`; };
+  const EP = { pendiente: ['warn', 'Pendiente'], aprobado: ['ok', 'Aprobado'], rechazado: ['bad', 'Rechazado'] };
+  const pillP = e => { const [c, t] = EP[e] || ['mut', e]; return `<span class="pill ${c}">${t}</span>`; };
+  const ET = { abierto: ['warn', 'Por responder'], respondido: ['ok', 'Respondido'], cerrado: ['mut', 'Cerrado'] };
+  const pillT = e => { const [c, t] = ET[e] || ['mut', e]; return `<span class="pill ${c}">${t}</span>`; };
+
+  let ADM = null;
+  async function api(a, body) {
+    try { return await Cuenta.api(a, body); }
+    catch (e) { if (e.status === 401 && a !== 'adm_login') { acceso('Tu sesión de administrador terminó. Vuelve a entrar.'); } throw e; }
+  }
+  const alertar = t => Cuenta.dialogo({ titulo: 'No se pudo completar', texto: t, cancelar: '' });
+  const confirmar = (titulo, texto, boton = 'Sí, continuar') => Cuenta.dialogo({ titulo, texto, boton });
+  function csv(nombre, filas) {
+    const t = filas.map(r => r.map(v => { v = v == null ? '' : String(v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/csv;charset=utf-8' }));
+    a.download = nombre + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // =================== ACCESO ===================
+  async function iniciar() {
+    root.innerHTML = '<div class="empty" style="padding-top:30vh">Cargando…</div>';
+    try { const r = await Cuenta.api('adm_me'); r.admin ? entrar(r) : acceso(); }
+    catch (e) { acceso(e.message); }
+  }
+  function acceso(msg) {
+    ADM = null; clearInterval(iniciar.t);
+    root.innerHTML = `<div class="login">
+      <section class="lft"><div class="lg"><img src="img/planora-logo.png" alt="PLANORA · Diseña, gestiona, construye"></div>
+        <h2>Panel administrativo</h2><p>Revisa pagos de Yape, gestiona usuarios y suscripciones, responde consultas y sigue el crecimiento de tu plataforma.</p></section>
+      <section class="rgt"><form novalidate>
+        <h1>Bienvenido de nuevo</h1><p class="sub">Acceso solo para el administrador.</p>
+        <div class="cu-f"><label for="ae">Usuario (correo)</label><input id="ae" type="email" autocomplete="username" required maxlength="160"></div>
+        <div class="cu-f"><label for="ap">Contraseña</label><input id="ap" type="password" autocomplete="current-password" required></div>
+        <p class="cu-err" role="alert">${esc(msg || '')}</p>
+        <button class="cu-btn p" type="submit">Entrar al panel</button>
+      </form></section></div>`;
+    const f = root.querySelector('form'), err = f.querySelector('.cu-err'), sub = f.querySelector('[type=submit]');
+    f.onsubmit = async e => {
+      e.preventDefault(); err.textContent = ''; sub.disabled = true;
+      try { const r = await Cuenta.api('adm_login', { email: $('#ae').value.trim(), password: $('#ap').value }); entrar(r); }
+      catch (x) { err.textContent = x.message; sub.disabled = false; $('#ap').select(); }
+    };
+    setTimeout(() => $('#ae').focus(), 30);
+  }
+
+  // =================== ESTRUCTURA ===================
+  const VISTAS = [
+    ['dashboard', 'Dashboard', 'home'], ['usuarios', 'Usuarios', 'users'], ['pagos', 'Pagos', 'card'], ['planes', 'Planes y suscripciones', 'crown'],
+    ['proyectos', 'Proyectos y planos', 'folder'], ['estadisticas', 'Estadísticas', 'chart'], ['almacen', 'Almacenamiento', 'cloud'],
+    ['soporte', 'Soporte técnico', 'headset'], ['anuncios', 'Anuncios y notificaciones', 'bell'], ['seguridad', 'Seguridad y auditoría', 'shield'], ['config', 'Configuración', 'gear'],
+  ];
+  function entrar(r) {
+    ADM = r;
+    const nombre = r.nombre || 'Administrador';
+    root.innerHTML = `<div class="shell" id="shell">
+      <aside class="side" aria-label="Menú del panel">
+        <a class="brand" href="#dashboard"><span class="lg"><img src="img/planora-icono.png" alt=""></span><span><b>PLANO<span>RA</span></b><small>Panel administrativo</small></span></a>
+        <nav class="nav">${VISTAS.map(([k, t, i]) => `<a href="#${k}" data-v="${k}">${ic(i)}<span>${t}</span>${k === 'pagos' ? '<span class="ct" data-n="pagos" hidden></span>' : k === 'soporte' ? '<span class="ct" data-n="tickets" hidden></span>' : ''}</a>`).join('')}</nav>
+        <div class="promo"><b>Tu programa</b><p>Abre el programa de planos tal como lo ven tus clientes.</p><a href="app.html" target="_blank" rel="noopener">Abrir programa</a></div>
+      </aside>
+      <div class="main">
+        <header class="top">
+          <button class="ib" id="mn" aria-label="Abrir menú">${ic('menu')}</button>
+          <div class="srch rel">${ic('search')}<input id="gq" type="search" placeholder="Buscar usuarios, proyectos o pagos…" aria-label="Buscar en el panel" autocomplete="off"><div class="drop" id="gr" hidden></div></div>
+          <div class="sp"></div>
+          <div class="rel"><button class="ib" id="bell" aria-label="Notificaciones" aria-haspopup="true">${ic('bell')}<span class="ct" id="bct" hidden></span></button><div class="drop menu" id="bd" hidden style="width:340px"></div></div>
+          <div class="rel"><button class="who" id="who" aria-haspopup="menu">${av({ nombre, email: r.email })}<span><b>${esc(nombre)}</b><small>Administrador</small></span>${ic('down')}</button>
+            <div class="drop menu" id="wm" hidden role="menu">
+              <div style="padding:8px 10px 10px;border-bottom:1px solid var(--ln);margin-bottom:4px"><b style="display:block">${esc(nombre)}</b><small style="color:var(--mut)">${esc(r.email)}</small></div>
+              <a href="#config" role="menuitem">${ic('gear')}Configuración</a>
+              ${r.panel ? `<button role="menuitem" data-k>${ic('key')}Cambiar contraseña</button>` : ''}
+              <a href="app.html" target="_blank" rel="noopener" role="menuitem">${ic('ext')}Abrir el programa</a>
+              <button role="menuitem" data-o>${ic('out')}Cerrar sesión</button>
+            </div></div>
+        </header>
+        <main class="content" id="view"></main>
+      </div></div>`;
+    const sh = $('#shell');
+    $('#mn').onclick = () => sh.classList.toggle('open');
+    sh.addEventListener('click', e => { if (sh.classList.contains('open') && (e.target === sh || e.target.closest('.nav a'))) sh.classList.remove('open'); });
+    pop($('#who'), $('#wm')); pop($('#bell'), $('#bd'), notifs);
+    $('#wm [data-o]').onclick = async () => { try { await Cuenta.api('adm_logout') } catch (e) { } location.hash = ''; acceso(); };
+    const k = $('#wm [data-k]'); if (k) k.onclick = () => { $('#wm').hidden = true; clave(); };
+    buscador();
+    contadores(); clearInterval(iniciar.t); iniciar.t = setInterval(contadores, 60000);
+    ruta();
+  }
+  function pop(btn, dd, onOpen) {
+    btn.onclick = e => { e.stopPropagation(); const abrir = dd.hidden; document.querySelectorAll('.top .drop').forEach(d => d.hidden = true); dd.hidden = !abrir; if (abrir && onOpen) onOpen(); };
+    document.addEventListener('click', e => { if (!dd.hidden && !dd.contains(e.target) && !btn.contains(e.target)) dd.hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') dd.hidden = true; });
+  }
+  async function contadores() {
+    if (!ADM) return;
+    try {
+      const n = await api('adm_notifs');
+      const set = (sel, v) => document.querySelectorAll(sel).forEach(x => { x.hidden = !v; x.textContent = v; });
+      set('[data-n=pagos]', n.pagos.length); set('[data-n=tickets]', n.tickets.length);
+      const tot = n.pagos.length + n.tickets.length + n.vencen.length; set('#bct', tot > 99 ? '99+' : tot);
+      contadores.ult = n;
+    } catch (e) { }
+  }
+  async function notifs() {
+    const d = $('#bd'); d.innerHTML = '<div class="vacio">Cargando…</div>';
+    await contadores(); const n = contadores.ult; if (!n) { d.innerHTML = '<div class="vacio">No se pudieron cargar.</div>'; return; }
+    d.innerHTML = notifHTML(n) || '<div class="vacio">Todo al día. No hay nada pendiente.</div>';
+  }
+  function notifHTML(n, all) {
+    const L = all ? 50 : 4;
+    let h = '';
+    if (n.pagos.length) h += `<h6>Pagos por revisar (${n.pagos.length})</h6>` + n.pagos.slice(0, L).map(p => `<a href="#pagos">${ic('card')}<span><b>${esc(p.nombre || p.email)} · ${money(p.monto)}</b><small>${rel(p.creado)}</small></span></a>`).join('');
+    if (n.tickets.length) h += `<h6>Consultas sin responder (${n.tickets.length})</h6>` + n.tickets.slice(0, L).map(t => `<a href="#soporte/${t.id}">${ic('headset')}<span><b>${esc(t.asunto)}</b><small>${esc(t.email)} · ${rel(t.actualizado)}</small></span></a>`).join('');
+    if (n.vencen.length) h += `<h6>Planes que vencen en 3 días (${n.vencen.length})</h6>` + n.vencen.slice(0, L).map(u => `<a href="#usuarios/${u.id}">${ic('clock')}<span><b>${esc(u.nombre || u.email)}</b><small>Vence el ${fd(u.plan_hasta)}</small></span></a>`).join('');
+    return h;
+  }
+  function buscador() {
+    const q = $('#gq'), r = $('#gr'); let t;
+    q.oninput = () => {
+      clearTimeout(t); const v = q.value.trim();
+      if (v.length < 2) { r.hidden = true; return; }
+      t = setTimeout(async () => {
+        try {
+          const j = await api('adm_buscar', { q: v });
+          let h = '';
+          if (j.usuarios.length) h += '<h6>Usuarios</h6>' + j.usuarios.map(u => `<a href="#usuarios/${u.id}">${av(u)}<span><b>${esc(u.nombre || '—')}</b><small>${esc(u.email)}</small></span></a>`).join('');
+          if (j.pagos.length) h += '<h6>Pagos</h6>' + j.pagos.map(p => `<button data-pq="${esc(p.email)}">${ic('card')}<span><b>${money(p.monto)} · ${esc(PL[p.plan] || p.plan)}</b><small>${esc(p.email)} · ${esc((EP[p.estado] || [, p.estado])[1])}${p.operacion ? ' · Op. ' + esc(p.operacion) : ''}</small></span></button>`).join('');
+          if (j.planos.length) h += '<h6>Proyectos y planos</h6>' + j.planos.map(p => `<button data-lq="${esc(p.nombre)}">${ic('folder')}<span><b>${esc(p.nombre)}</b><small>${esc(p.email)}</small></span></button>`).join('');
+          r.innerHTML = h || '<div class="vacio">Sin resultados para esa búsqueda.</div>'; r.hidden = false;
+        } catch (e) { r.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; r.hidden = false; }
+      }, 250);
+    };
+    r.onclick = e => {
+      const a = e.target.closest('[data-pq],[data-lq],a'); if (!a) return;
+      if (a.dataset.pq) { ST.pagos.q = a.dataset.pq; ST.pagos.estado = 'todos'; location.hash = 'pagos'; ruta(); }
+      if (a.dataset.lq) { ST.proyectos.q = a.dataset.lq; location.hash = 'proyectos'; ruta(); }
+      r.hidden = true; q.value = '';
+    };
+    document.addEventListener('click', e => { if (!r.contains(e.target) && e.target !== q) r.hidden = true; });
+    q.onkeydown = e => { if (e.key === 'Escape') { r.hidden = true; q.blur(); } };
+  }
+
+  // =================== RUTAS ===================
+  const ST = { dash: { dias: 30, met: 'usuarios' }, usuarios: { q: '', filtro: 'todos' }, pagos: { q: '', estado: 'pendiente' }, proyectos: { q: '' }, soporte: { estado: 'abierto' }, seg: { q: '' } };
+  window.addEventListener('hashchange', () => ADM && ruta());
+  function ruta() {
+    const [v, id] = (location.hash.slice(1) || 'dashboard').split('/');
+    const vista = VISTAS.find(x => x[0] === v) ? v : 'dashboard';
+    document.querySelectorAll('.nav a').forEach(a => a.dataset.v === vista ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    const V = { dashboard, usuarios, pagos, planes, proyectos, estadisticas, almacen, soporte, anuncios, seguridad, config }[vista];
+    window.scrollTo(0, 0); view().onclick = null; window.onresize = null;
+    V(id ? +id : null);
+  }
+  const view = () => $('#view');
+  const cabecera = (icon, t, sub, der = '') => `<div class="ph"><div><h1>${ic(icon)}${t}</h1><p>${sub}</p></div><div class="bar" style="margin:0">${der}</div></div>`;
+  const cargando = '<div class="empty">Cargando…</div>';
+
+  // =================== GRÁFICOS ===================
+  function escala(max) {
+    if (max <= 0) return { max: 4, paso: 1 };
+    const crudo = max / 4, p = Math.pow(10, Math.floor(Math.log10(crudo)));
+    const paso = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= crudo);
+    return { max: Math.ceil(max / paso) * paso, paso };
+  }
+  // Línea con área, retícula suave y cursor con tooltip
+  function lineas(el, pts, fmt, nombre) {
+    const W = Math.max(320, el.clientWidth), H = 250, m = { l: 52, r: 14, t: 14, b: 28 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, n = pts.length;
+    const { max, paso } = escala(Math.max(...pts.map(p => p.v)));
+    const X = i => m.l + (n === 1 ? iw / 2 : i * iw / (n - 1)), Y = v => m.t + ih - v / max * ih;
+    let g = '';
+    for (let v = 0; v <= max + 1e-9; v += paso) g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, true)}</text>`;
+    const cada = Math.ceil(n / Math.floor(iw / 46));
+    pts.forEach((p, i) => { if (i % cada === 0 || i === n - 1) g += `<text class="ax" x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(p.x)}</text>`; });
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+    const area = d + `L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z`;
+    const pocos = n <= 16;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(nombre)}">
+      <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0201a" stop-opacity=".22"/><stop offset="1" stop-color="#e0201a" stop-opacity="0"/></linearGradient></defs>
+      ${g}<path d="${area}" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#e0201a" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pocos ? pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="#e0201a" stroke="#fff" stroke-width="2"/>`).join('') : ''}
+      <line id="cx" y1="${m.t}" y2="${m.t + ih}" stroke="#16191d" stroke-opacity=".25" stroke-dasharray="3 3" visibility="hidden"/>
+      <circle id="cd" r="5.5" fill="#e0201a" stroke="#fff" stroke-width="2.5" visibility="hidden"/>
+      <rect x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent" id="hit"/></svg><div class="tip" hidden></div>`;
+    const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cx = el.querySelector('#cx'), cd = el.querySelector('#cd');
+    const mover = e => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width;
+      const i = Math.max(0, Math.min(n - 1, Math.round((x - m.l) / (iw / Math.max(1, n - 1)))));
+      const px = X(i), py = Y(pts[i].v);
+      cx.setAttribute('x1', px); cx.setAttribute('x2', px); cx.setAttribute('visibility', 'visible');
+      cd.setAttribute('cx', px); cd.setAttribute('cy', py); cd.setAttribute('visibility', 'visible');
+      tip.hidden = false; tip.innerHTML = `<span>${esc(pts[i].t || pts[i].x)}</span><b>${fmt(pts[i].v)}</b>`;
+      tip.style.left = px * r.width / W + 'px'; tip.style.top = py * r.height / H + 'px';
+    };
+    svg.addEventListener('pointermove', mover); svg.addEventListener('pointerdown', mover);
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; cx.setAttribute('visibility', 'hidden'); cd.setAttribute('visibility', 'hidden'); });
+  }
+  // Columnas con tooltip por barra
+  function barras(el, pts, fmt, nombre) {
+    const W = Math.max(320, el.clientWidth), H = 230, m = { l: 52, r: 10, t: 12, b: 28 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, n = pts.length;
+    const { max, paso } = escala(Math.max(...pts.map(p => p.v)));
+    const bw = Math.min(40, iw / n * .62), X = i => m.l + (i + .5) * iw / n, Y = v => m.t + ih - v / max * ih;
+    let g = '';
+    for (let v = 0; v <= max + 1e-9; v += paso) g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, true)}</text>`;
+    pts.forEach((p, i) => {
+      const h = Math.max(p.v ? 2 : 0, ih - (Y(p.v) - m.t)), x = X(i) - bw / 2, y = m.t + ih - h, r = Math.min(4, bw / 2, h);
+      g += h ? `<path d="M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + bw - r}Q${x + bw} ${y} ${x + bw} ${y + r}V${y + h}Z" fill="#e0201a" data-i="${i}"/>` : '';
+      g += `<text class="ax" x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(p.x)}</text>`;
+      g += `<rect x="${X(i) - iw / n / 2}" y="${m.t}" width="${iw / n}" height="${ih}" fill="transparent" data-h="${i}"/>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(nombre)}">${g}</svg><div class="tip" hidden></div>`;
+    const svg = el.querySelector('svg'), tip = el.querySelector('.tip');
+    const ver = e => {
+      const t = e.target.closest('[data-h]'); if (!t) return;
+      const i = +t.dataset.h, r = svg.getBoundingClientRect();
+      svg.querySelectorAll('[data-i]').forEach(b => b.setAttribute('fill', +b.dataset.i === i ? '#b8150f' : '#e0201a'));
+      tip.hidden = false; tip.innerHTML = `<span>${esc(pts[i].t || pts[i].x)}</span><b>${fmt(pts[i].v)}</b>`;
+      tip.style.left = X(i) * r.width / W + 'px'; tip.style.top = Y(pts[i].v) * r.height / H + 'px';
+    };
+    svg.addEventListener('pointermove', ver); svg.addEventListener('pointerdown', ver);
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; svg.querySelectorAll('[data-i]').forEach(b => b.setAttribute('fill', '#e0201a')); });
+  }
+  function chispa(vals) {
+    if (!vals.length || vals.every(v => !v)) return '';
+    const W = 92, H = 34, mx = Math.max(...vals) || 1, n = vals.length;
+    const P = vals.map((v, i) => [(i * (W - 2) / Math.max(1, n - 1) + 1).toFixed(1), (H - 3 - v / mx * (H - 8)).toFixed(1)]);
+    const d = 'M' + P.map(p => p.join(' ')).join('L');
+    return `<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${W - 1} ${H}L1 ${H}Z" fill="#e0201a" fill-opacity=".12"/><path d="${d}" fill="none" stroke="#e0201a" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  const hbars = (filas, fmt = num) => { const mx = Math.max(1, ...filas.map(f => f.v)), tot = filas.reduce((s, f) => s + f.v, 0) || 1; return filas.map(f => `<div class="hb"><span title="${esc(f.k)}">${esc(f.k)}</span><div><i style="width:${(f.v / mx * 100).toFixed(1)}%"></i></div><b>${fmt(f.v)} <small>${Math.round(f.v / tot * 100)}%</small></b></div>`).join(''); };
+  const redibujar = fn => { clearTimeout(redibujar.t); window.onresize = () => { clearTimeout(redibujar.t); redibujar.t = setTimeout(fn, 150); }; };
+  const delta = (a, b) => { if (!b) return a ? '<span class="dl up">↑ Sin datos del periodo anterior</span>' : '<span class="dl">Sin movimiento</span>'; const p = Math.round((a - b) / b * 100); return `<span class="dl ${p > 0 ? 'up' : p < 0 ? 'dn' : ''}">${p > 0 ? '↑ +' : p < 0 ? '↓ ' : ''}${p}%&nbsp;<span style="color:var(--mut);font-weight:500">vs periodo anterior</span></span>`; };
+
+  // =================== DASHBOARD ===================
+  async function dashboard() {
+    const s = ST.dash;
+    view().innerHTML = cabecera('chart', 'Dashboard', 'Resumen general de tu plataforma',
+      `<select class="sel" id="per" aria-label="Periodo"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select>`) + cargando;
+    $('#per').value = s.dias; $('#per').onchange = e => { s.dias = +e.target.value; dashboard(); };
+    let d; try { d = await api('adm_dashboard', { dias: s.dias }); } catch (e) { view().querySelector('.empty').textContent = e.message; return; }
+    const per = { 7: '7 días', 30: '30 días', 90: '90 días', 365: 'año' }[d.dias];
+    const pctAct = d.usuarios.total ? Math.round(d.activos / d.usuarios.total * 100) : 0;
+    const antig = d.pendientes.antiguo ? Math.floor((Date.now() - new Date(d.pendientes.antiguo)) / 864e5) : 0;
+    const crec = d.crecimiento, ultM = crec[crec.length - 1].ingresos, prevM = crec[crec.length - 2].ingresos;
+    view().querySelector('.empty').outerHTML = `
+      <section class="kpis">
+        <div class="card kpi"><span class="ic">${ic('users')}</span><small>Usuarios registrados</small><b>${num(d.usuarios.total)}</b><span class="dl ${d.usuarios.a ? 'up' : ''}">${d.usuarios.a ? '↑ +' + num(d.usuarios.a) + ' nuevos' : 'Sin registros nuevos'}</span>${chispa(d.serie.map(x => x.usuarios))}</div>
+        <div class="card kpi"><span class="ic gr">${ic('check')}</span><small>Usuarios activos</small><b>${num(d.activos)}</b><span class="dl">${pctAct}% entró en ${per === 'año' ? 'el último año' : 'los últimos ' + per}</span><div class="meter" style="grid-column:2"><i style="width:${pctAct}%"></i></div></div>
+        <div class="card kpi"><span class="ic">${ic('crown')}</span><small>Suscripciones vigentes</small><b>${num(d.suscripciones.n)}</b><span class="dl ${d.suscripciones.vence ? 'dn' : ''}">${d.suscripciones.vence ? d.suscripciones.vence + ' vencen en 7 días' : 'Ninguna vence esta semana'}</span></div>
+        <div class="card kpi"><span class="ic dk">${ic('coins')}</span><small>Ingresos · ${per === 'año' ? 'último año' : 'últimos ' + per}</small><b>${money(d.ingresos.a)}</b>${delta(d.ingresos.a, d.ingresos.b)}${chispa(d.serie.map(x => x.ingresos))}</div>
+        <a class="card kpi ${d.pendientes.n ? 'hl' : ''}" href="#pagos" style="text-decoration:none;color:inherit"><span class="ic">${ic('clock')}</span><small>Pagos pendientes</small><b>${num(d.pendientes.n)}</b><span class="dl ${d.pendientes.n ? 'dn' : 'up'}">${d.pendientes.n ? 'El más antiguo: hace ' + (antig ? antig + ' día(s)' : 'menos de 1 día') : 'Todo revisado'}</span></a>
+      </section>
+      <section class="g3">
+        <div class="card"><header><h2>${ic('chart')}Crecimiento de usuarios e ingresos</h2><span class="sp"></span>
+          <div class="seg" role="group" aria-label="Medida"><button data-m="usuarios">Usuarios</button><button data-m="ingresos">Ingresos (S/)</button></div></header>
+          <div class="bd"><div class="chart" id="cg"></div><p class="note" id="cgn"></p></div></div>
+        <div class="card"><header><h2>${ic('crown')}Distribución de planes</h2><span class="sp"></span><a class="lnk" href="#planes">Ver planes ${ic('arrow')}</a></header>
+          <div class="bd">${d.distribucion.length ? `<p class="note" style="margin:0 0 4px">Suscripciones vigentes según el último plan pagado.</p>${hbars(d.distribucion.map(x => ({ k: PL[x.plan] || x.plan, v: x.n })))}` : '<div class="empty">Aún no hay suscripciones vigentes.</div>'}</div></div>
+        <div class="card qa-card"><header><h2>${ic('mega')}Acciones rápidas</h2></header><div class="bd"><div class="qa">
+          <button data-q="nuevo">${ic('userplus')}Registrar usuario</button><button data-q="pagos">${ic('card')}Revisar pagos</button>
+          <button data-q="anuncio">${ic('mega')}Nuevo anuncio</button><button data-q="soporte">${ic('headset')}Responder consultas</button></div></div></div>
+      </section>
+      <section class="g3b">
+        <div class="card"><header><h2>${ic('users')}Últimos usuarios registrados</h2><span class="sp"></span><a class="lnk" href="#usuarios">Ver todos ${ic('arrow')}</a></header>
+          <div class="bd list">${d.ultimos.map(u => `<div class="cl" data-u="${u.id}" style="cursor:pointer">${urow(u)}${pillU(u)}<time>${rel(u.creado)}</time></div>`).join('') || '<div class="empty">Aún no hay usuarios.</div>'}</div></div>
+        <div class="card"><header><h2>${ic('card')}Transacciones recientes</h2><span class="sp"></span><a class="lnk" href="#pagos" data-todos>Ver historial ${ic('arrow')}</a></header>
+          <div class="tbl">${d.transacciones.length ? `<table><thead><tr><th>Fecha</th><th>Usuario</th><th class="n">Monto</th><th>Estado</th></tr></thead><tbody>${d.transacciones.map(p => `<tr><td>${fd(p.creado)}</td><td><b>${esc(p.nombre || p.email)}</b></td><td class="n">${money(p.monto)}</td><td>${pillP(p.estado)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Aún no hay pagos.</div>'}</div></div>
+        <div class="card hero">${ic('trophy', 'tr')}<div class="bars" aria-hidden="true">${crec.slice(-6).map(x => { const mx = Math.max(1, ...crec.slice(-6).map(y => y.ingresos)); return `<i style="height:${8 + x.ingresos / mx * 70}px"></i>`; }).join('')}</div>
+          <h3>${ultM >= prevM && ultM > 0 ? 'Tu plataforma en crecimiento 🚀' : 'Resumen del mes'}</h3>
+          <p>${prevM ? `Este mes llevas ${money(ultM)} en ingresos, ${ultM >= prevM ? Math.round((ultM - prevM) / prevM * 100) + '% más' : Math.round((prevM - ultM) / prevM * 100) + '% menos'} que el mes anterior (${money(prevM)}).` : `Este mes llevas ${money(ultM)} en ingresos aprobados.`}</p>
+          <a class="b p" href="#estadisticas">Ver estadísticas ${ic('arrow')}</a></div>
+      </section>`;
+    const pintaCrec = () => {
+      let acc = d.base;
+      const pts = crec.map(x => { const [y, mo] = x.k.split('-'); acc += x.usuarios; return { x: MES[+mo - 1], t: MES[+mo - 1] + ' ' + y, v: s.met === 'usuarios' ? acc : x.ingresos }; });
+      document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === s.met));
+      lineas($('#cg'), pts, s.met === 'usuarios' ? (v => num(v)) : ((v, ax) => ax ? (v >= 1000 ? (v / 1000) + 'k' : v) : money(v)), s.met === 'usuarios' ? 'Usuarios registrados en total por mes' : 'Ingresos aprobados por mes');
+      $('#cgn').textContent = s.met === 'usuarios' ? 'Total acumulado de usuarios registrados al cierre de cada mes (últimos 12 meses).' : 'Ingresos de pagos aprobados en cada mes (últimos 12 meses).';
+    };
+    document.querySelector('.seg[aria-label=Medida]').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { s.met = b.dataset.m; pintaCrec(); } };
+    pintaCrec(); redibujar(pintaCrec);
+    view().querySelectorAll('[data-u]').forEach(x => x.onclick = () => verUsuario(+x.dataset.u));
+    view().querySelector('[data-todos]').onclick = () => { ST.pagos.estado = 'todos'; ST.pagos.q = ''; };
+    view().querySelector('.qa').onclick = e => {
+      const b = e.target.closest('[data-q]'); if (!b) return;
+      ({ nuevo: nuevoUsuario, pagos: () => { ST.pagos.estado = 'pendiente'; location.hash = 'pagos'; }, anuncio: () => editarAnuncio(null, () => { }), soporte: () => { ST.soporte.estado = 'abierto'; location.hash = 'soporte'; } })[b.dataset.q]();
+    };
+  }
+
+  // =================== USUARIOS ===================
+  async function usuarios(id) {
+    const s = ST.usuarios;
+    view().innerHTML = cabecera('users', 'Usuarios', 'Cuentas registradas, su plan y su actividad',
+      `<button class="b" id="ex">${ic('dl')}Exportar CSV</button><button class="b p" id="nu">${ic('userplus')}Registrar usuario</button>`) +
+      `<div class="bar"><input class="inp" id="q" type="search" placeholder="Buscar por correo o nombre" aria-label="Buscar usuario">
+        <div class="seg" role="group" aria-label="Filtro">${[['todos', 'Todos'], ['activos', 'Con plan'], ['vencidos', 'Vencidos'], ['sin', 'Sin plan'], ['licencia', 'Licencia'], ['bloqueados', 'Suspendidos']].map(([k, t]) => `<button data-f="${k}">${t}</button>`).join('')}</div></div>
+      <div class="card tbl" id="t">${cargando}</div>`;
+    const q = $('#q'); q.value = s.q; let t, lista = [];
+    q.oninput = () => { clearTimeout(t); t = setTimeout(() => { s.q = q.value; cargar(); }, 300); };
+    view().querySelector('[aria-label=Filtro]').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { s.filtro = b.dataset.f; cargar(); } };
+    $('#nu').onclick = () => nuevoUsuario(cargar);
+    $('#ex').onclick = () => csv('usuarios', [['Nombre', 'Correo', 'Estado', 'Plan hasta', 'Registro', 'Último acceso', 'Planos', 'Total pagado (S/)'], ...lista.map(u => [u.nombre, u.email, estU(u)[1], u.licencia ? 'Licencia' : fd(u.plan_hasta), fd(u.creado), fh(u.ultimo_acceso), u.planos, u.pagado])]);
+    async function cargar() {
+      view().querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === s.filtro));
+      try {
+        ({ usuarios: lista } = await api('adm_usuarios', { q: s.q, filtro: s.filtro }));
+        $('#t').innerHTML = lista.length ? `<table><thead><tr><th>Usuario</th><th>Estado</th><th>Plan hasta</th><th>Registro</th><th>Último acceso</th><th class="n">Planos</th><th class="n">Pagado</th><th></th></tr></thead><tbody>${lista.map(u => `<tr class="cl" data-u="${u.id}">
+          <td>${urow(u)}</td><td>${pillU(u)}</td><td>${u.licencia ? 'Sin vencimiento' : fd(u.plan_hasta)}</td><td>${fd(u.creado)}</td><td>${rel(u.ultimo_acceso)}</td><td class="n">${u.planos}</td><td class="n">${money(u.pagado)}</td><td><button class="b sm">${ic('eye')}Ver</button></td></tr>`).join('')}</tbody></table>
+          <p class="note" style="padding:0 14px 12px">${lista.length} usuario(s)${lista.length >= 500 ? ' · se muestran los 500 más recientes, usa la búsqueda' : ''}.</p>`
+          : '<div class="empty">No hay usuarios con esos filtros.</div>';
+        $('#t').onclick = e => { const r = e.target.closest('[data-u]'); if (r) verUsuario(+r.dataset.u, cargar); };
+      } catch (e) { $('#t').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    }
+    await cargar();
+    if (id) verUsuario(id, cargar);
+  }
+  function nuevoUsuario(luego) {
+    const m = Cuenta.modal(`<h2>Registrar usuario</h2><p class="cu-sub">Crea una cuenta para un cliente. Pásale su correo y contraseña para que entre.</p>
+      <form novalidate><div class="cu-f"><label for="n1">Nombre o empresa</label><input id="n1" maxlength="80"></div>
+      <div class="cu-f"><label for="n2">Correo</label><input id="n2" type="email" maxlength="160"></div>
+      <div class="cu-f"><label for="n3">Contraseña</label><input id="n3" type="text" minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="off"></div>
+      <div class="cu-f"><label for="n4">Acceso de regalo</label><select id="n4" class="sel" style="width:100%;height:40px"><option value="0">Sin plan</option><option value="1">1 mes</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></div>
+      <p class="cu-err" role="alert"></p><div class="cu-acts"><button type="button" class="cu-btn" data-c>Cancelar</button><button class="cu-btn p" type="submit">Crear cuenta</button></div></form>`);
+    const q = s => m.box.querySelector(s);
+    q('#n3').value = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+    q('[data-c]').onclick = m.close;
+    q('form').onsubmit = async e => {
+      e.preventDefault(); q('.cu-err').textContent = ''; q('[type=submit]').disabled = true;
+      try { const r = await api('adm_usuario_crear', { nombre: q('#n1').value, email: q('#n2').value, password: q('#n3').value, meses: +q('#n4').value }); m.close(); luego ? luego() : (location.hash = 'usuarios/' + r.id); }
+      catch (x) { q('.cu-err').textContent = x.message; q('[type=submit]').disabled = false; }
+    };
+    setTimeout(() => q('#n1').focus(), 30);
+  }
+  async function verUsuario(id, luego) {
+    const m = Cuenta.modal(cargando, true); m.box.classList.add('xl');
+    const cerrar = () => { m.close(); if (location.hash.startsWith('#usuarios/')) history.replaceState(null, '', '#usuarios'); };
+    m.ov.addEventListener('cerrar', () => { if (location.hash.startsWith('#usuarios/')) history.replaceState(null, '', '#usuarios'); });
+    let tab = 'pagos';
+    const pinta = async () => {
+      let d; try { d = await api('adm_usuario_ver', { id }); } catch (e) { m.box.innerHTML = `<p>${esc(e.message)}</p><div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button></div>`; m.box.querySelector('[data-c]').onclick = cerrar; return; }
+      const u = d.usuario;
+      m.box.innerHTML = `<div style="display:flex;gap:14px;align-items:center">${av(u, 1)}<div style="flex:1"><h2>${esc(u.nombre || 'Sin nombre')}</h2><p class="cu-sub" style="margin:0">${esc(u.email)}</p></div>${pillU(u)}</div>
+        <dl class="dg" style="margin-top:16px"><dt>Plan</dt><dd>${u.licencia ? 'Licencia (programa propio)' : u.plan_hasta ? (new Date(u.plan_hasta) > new Date() ? 'Activo hasta el ' : 'Venció el ') + fd(u.plan_hasta) : 'Sin plan'}</dd>
+        <dt>Registro</dt><dd>${fh(u.creado)}</dd><dt>Último acceso</dt><dd>${u.ultimo_acceso ? fh(u.ultimo_acceso) : 'Sin registro'}</dd>
+        <dt>Total pagado</dt><dd>${money(d.pagos.filter(p => p.estado === 'aprobado').reduce((s, p) => s + p.monto, 0))}</dd></dl>
+        <div class="acts" style="margin-top:16px">
+          <button class="b sm" data-x="sumar" data-m="1">${ic('plus')}1 mes</button><button class="b sm" data-x="sumar" data-m="3">${ic('plus')}3 meses</button><button class="b sm" data-x="sumar" data-m="12">${ic('plus')}12 meses</button>
+          ${u.licencia ? '' : '<button class="b sm" data-x="licencia">Dar licencia</button>'}<button class="b sm" data-x="nombre">Editar nombre</button><button class="b sm" data-x="clave">${ic('key')}Nueva contraseña</button>
+          <button class="b sm no" data-x="quitar">Quitar plan</button><button class="b sm no" data-x="${u.bloqueado ? 'desbloquear' : 'bloquear'}">${u.bloqueado ? 'Reactivar' : 'Suspender'}</button><button class="b sm no" data-x="eliminar">${ic('trash')}Eliminar</button></div>
+        <div class="mtabs" role="tablist">${[['pagos', `Pagos (${d.pagos.length})`], ['planos', `Planos (${d.planos.length})`], ['tickets', `Consultas (${d.tickets.length})`]].map(([k, t]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${t}</button>`).join('')}</div>
+        <div class="mini" id="mt"></div>
+        <div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button></div>`;
+      const mt = m.box.querySelector('#mt');
+      const T = {
+        pagos: () => d.pagos.length ? `<table><thead><tr><th>Fecha</th><th>Plan</th><th class="n">Monto</th><th>Estado</th><th>Nota</th></tr></thead><tbody>${d.pagos.map(p => `<tr><td>${fd(p.creado)}</td><td>${esc(PL[p.plan] || p.plan)}</td><td class="n">${money(p.monto)}</td><td>${pillP(p.estado)}</td><td>${esc(p.nota || '')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin pagos.</div>',
+        planos: () => d.planos.length ? `<table><thead><tr><th>Plano</th><th>Actualizado</th><th class="n">Peso</th></tr></thead><tbody>${d.planos.map(p => `<tr><td>${esc(p.nombre)}</td><td>${fh(p.actualizado)}</td><td class="n">${bytes(p.peso)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin planos guardados.</div>',
+        tickets: () => d.tickets.length ? `<table><thead><tr><th>Asunto</th><th>Estado</th><th>Actualizado</th></tr></thead><tbody>${d.tickets.map(t => `<tr class="cl" data-tk="${t.id}"><td>${esc(t.asunto)}</td><td>${pillT(t.estado)}</td><td>${rel(t.actualizado)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin consultas.</div>',
+      };
+      const setTab = k => { tab = k; m.box.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === k)); mt.innerHTML = T[k](); };
+      setTab(tab);
+      m.box.querySelector('.mtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); };
+      mt.onclick = e => { const r = e.target.closest('[data-tk]'); if (r) { m.close(); verTicket(+r.dataset.tk); } };
+      m.box.querySelector('[data-c]').onclick = cerrar;
+      m.box.querySelector('.acts').onclick = async e => {
+        const b = e.target.closest('[data-x]'); if (!b) return;
+        const x = b.dataset.x, body = { id, accion: x, meses: +b.dataset.m || 1 };
+        if (x === 'nombre') { const n = await pedir('Editar nombre', 'Nombre o empresa', u.nombre || ''); if (n == null) return; body.nombre = n; }
+        if (x === 'clave') { const n = await pedir('Nueva contraseña', 'Contraseña nueva (mínimo 8 caracteres). Se cerrarán sus sesiones abiertas.', Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('')); if (n == null) return; body.password = n; }
+        const TX = { quitar: ['¿Quitar el plan?', 'El usuario ya no podrá descargar hasta que pague otro plan. Sus planos se conservan.'], bloquear: ['¿Suspender la cuenta?', 'No podrá iniciar sesión. Sus planos se conservan y puedes reactivarla después.'], eliminar: ['¿Eliminar la cuenta?', `Se borrarán para siempre la cuenta ${u.email}, sus planos, pagos y consultas. No se puede deshacer.`] };
+        if (TX[x] && !await confirmar(TX[x][0], TX[x][1], x === 'eliminar' ? 'Eliminar para siempre' : 'Sí, continuar')) return;
+        b.disabled = true;
+        try {
+          await api('adm_usuario', body);
+          if (x === 'clave') Cuenta.dialogo({ titulo: 'Contraseña cambiada', texto: `Nueva contraseña de ${u.email}: ${body.password}`, cancelar: '' });
+          if (x === 'eliminar') { cerrar(); } else await pinta();
+          luego && luego(); contadores();
+        } catch (er) { alertar(er.message); b.disabled = false; }
+      };
+    };
+    pinta();
+  }
+  const pedir = (titulo, etiqueta, valor) => new Promise(ok => {
+    const m = Cuenta.modal(`<h2>${esc(titulo)}</h2><form novalidate><div class="cu-f"><label for="pv">${esc(etiqueta)}</label><input id="pv" maxlength="120" autocomplete="off"></div>
+      <div class="cu-acts"><button type="button" class="cu-btn" data-c>Cancelar</button><button class="cu-btn p" type="submit">Guardar</button></div></form>`);
+    const i = m.box.querySelector('#pv'); i.value = valor; setTimeout(() => i.select(), 30);
+    m.ov.addEventListener('cerrar', () => ok(null));
+    m.box.querySelector('[data-c]').onclick = () => { m.close(); ok(null); };
+    m.box.querySelector('form').onsubmit = e => { e.preventDefault(); m.close(); ok(i.value.trim()); };
   });
 
-  async function pintar() {
-    app.innerHTML = `<section class="kpis" id="k"></section>
-      <div class="tabs" role="tablist"><button role="tab" data-t="pagos">Pagos</button><button role="tab" data-t="usuarios">Usuarios</button></div>
-      <div id="vista"></div>`;
-    app.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; vista(); } };
-    kpis(); vista();
-  }
-  async function kpis() {
-    try {
-      const r = await Cuenta.api('adm_resumen');
-      $('#k').innerHTML = [
-        ['Pagos por revisar', r.pendientes, r.pendientes > 0], ['Usuarios', r.usuarios], ['Con plan activo', r.activos],
-        ['Ingresos aprobados', money(r.ingresos)], ['Planos guardados', r.planos]].map(([t, v, hl]) => `<div class="kpi${hl ? ' hl' : ''}"><small>${t}</small><b>${esc(v)}</b></div>`).join('');
-    } catch (e) { $('#k').innerHTML = `<div class="kpi"><small>Error</small>${esc(e.message)}</div>`; }
-  }
-  function vista() {
-    app.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
-    tab === 'pagos' ? pagos() : usuarios();
-  }
-
+  // =================== PAGOS ===================
   async function pagos() {
-    const v = $('#vista');
-    v.innerHTML = `<div class="bar"><select id="est" aria-label="Estado"><option value="pendiente">Por revisar</option><option value="aprobado">Aprobados</option><option value="rechazado">Rechazados</option></select></div><div class="tbl"><div class="empty">Cargando…</div></div>`;
-    $('#est').value = estado; $('#est').onchange = e => { estado = e.target.value; pagos(); };
-    try {
-      const { pagos: ps } = await Cuenta.api('adm_pagos', { estado });
-      v.querySelector('.tbl').innerHTML = ps.length ? `<table><thead><tr><th>Fecha</th><th>Usuario</th><th>Plan</th><th>Monto</th><th>N° operación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${ps.map(p => `<tr>
-        <td>${esc(fh(p.creado))}</td><td><b>${esc(p.nombre || '—')}</b><small>${esc(p.email)}</small></td><td>${esc(PL[p.plan] || p.plan)}</td><td><b>${money(p.monto)}</b></td><td>${esc(p.operacion || '—')}</td>
-        <td><span class="pill ${esc(p.estado)}">${esc(p.estado)}</span>${p.nota ? `<small>${esc(p.nota)}</small>` : ''}</td>
-        <td><div class="acts"><button class="b" data-ver="${p.id}">Ver captura</button>${p.estado === 'pendiente' ? `<button class="b ok" data-ap="${p.id}">Aprobar</button><button class="b no" data-re="${p.id}">Rechazar</button>` : ''}</div></td></tr>`).join('')}</tbody></table>`
-        : `<div class="empty">${estado === 'pendiente' ? 'No hay pagos por revisar.' : 'No hay pagos en esta lista.'}</div>`;
-      v.querySelector('.tbl').onclick = e => {
-        const ver = e.target.closest('[data-ver]'), ap = e.target.closest('[data-ap]'), re = e.target.closest('[data-re]');
-        const p = ps.find(x => x.id === +((ver || ap || re || {}).dataset || {})[ver ? 'ver' : ap ? 'ap' : 're']);
-        if (p) revisar(p, ver ? null : !!ap);
-      };
-    } catch (e) { v.querySelector('.tbl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    const s = ST.pagos;
+    view().innerHTML = cabecera('card', 'Pagos', 'Los pagos con Yape se verifican solos con la app de notificaciones de tu celular; los que tengan dudas quedan aquí para revisar', `<button class="b" id="yp">${ic('bell')}Yape recibidos</button><button class="b" id="ex">${ic('dl')}Exportar CSV</button>`) +
+      `<div class="bar"><div class="seg" role="group" aria-label="Estado">${[['pendiente', 'Por revisar'], ['aprobado', 'Aprobados'], ['rechazado', 'Rechazados'], ['todos', 'Todos']].map(([k, t]) => `<button data-e="${k}">${t}</button>`).join('')}</div>
+        <input class="inp" id="q" type="search" placeholder="Buscar por correo, nombre o N° de operación" aria-label="Buscar pago"></div><div class="card tbl" id="t">${cargando}</div>`;
+    const q = $('#q'); q.value = s.q; let t, lista = [];
+    q.oninput = () => { clearTimeout(t); t = setTimeout(() => { s.q = q.value; cargar(); }, 300); };
+    view().querySelector('[aria-label=Estado]').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { s.estado = b.dataset.e; cargar(); } };
+    $('#ex').onclick = () => csv('pagos', [['Fecha', 'Nombre', 'Correo', 'Titular Yape', 'Plan', 'Monto (S/)', 'N° operación', 'Estado', 'Verificado', 'Revisado', 'Nota'], ...lista.map(p => [fh(p.creado), p.nombre, p.email, p.pagador, PL[p.plan] || p.plan, p.monto, p.operacion, p.estado, p.verificado === 'yape' ? 'Automático (Yape)' : p.verificado === 'manual' ? 'Manual' : '', fh(p.revisado), p.nota])]);
+    $('#yp').onclick = yapeRecibidos;
+    async function cargar() {
+      view().querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === s.estado));
+      try {
+        ({ pagos: lista } = await api('adm_pagos', { estado: s.estado, q: s.q }));
+        const tot = lista.filter(p => p.estado === 'aprobado').reduce((a, p) => a + p.monto, 0);
+        $('#t').innerHTML = lista.length ? `<table><thead><tr><th>Fecha</th><th>Usuario</th><th>Plan</th><th class="n">Monto</th><th>N° operación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${lista.map(p => `<tr>
+          <td>${fh(p.creado)}</td><td>${urow(p)}${p.pagador ? `<small class="yp-t">Yape: ${esc(p.pagador)}</small>` : ''}</td><td>${esc(PL[p.plan] || p.plan)}</td><td class="n"><b>${money(p.monto)}</b></td><td>${esc(p.operacion || '—')}</td>
+          <td>${pillP(p.estado)}${p.verificado === 'yape' ? '<span class="pill ok yp" title="Confirmado con la notificación de Yape de tu celular">✓ Yape</span>' : ''}${p.nota ? `<small>${esc(p.nota)}</small>` : ''}</td>
+          <td><div class="acts"><button class="b sm" data-ver="${p.id}">${ic('eye')}${p.con_captura ? 'Captura' : 'Detalle'}</button>${p.estado === 'pendiente' ? `<button class="b sm ok" data-ap="${p.id}">Aprobar</button><button class="b sm no" data-re="${p.id}">Rechazar</button>` : ''}</div></td></tr>`).join('')}</tbody></table>
+          <p class="note" style="padding:0 14px 12px">${lista.length} pago(s)${tot ? ' · aprobados en esta lista: ' + money(tot) : ''}.</p>`
+          : `<div class="empty">${s.estado === 'pendiente' && !s.q ? 'No hay pagos por revisar. ¡Todo al día!' : 'No hay pagos en esta lista.'}</div>`;
+        $('#t').onclick = e => {
+          const b = e.target.closest('[data-ver],[data-ap],[data-re]'); if (!b) return;
+          const id = +(b.dataset.ver || b.dataset.ap || b.dataset.re), p = lista.find(x => x.id === id);
+          revisar(p, b.dataset.ap ? true : b.dataset.re ? false : null, cargar);
+        };
+      } catch (e) { $('#t').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    }
+    cargar();
   }
-
-  async function revisar(p, aprobar) {
+  async function revisar(p, aprobar, luego) {
     const m = Cuenta.modal(`<h2>Pago de ${esc(p.nombre || p.email)}</h2>
-      <p class="cu-sub">${esc(PL[p.plan] || p.plan)} · <b>${money(p.monto)}</b> · ${esc(fh(p.creado))}${p.operacion ? ' · Op. ' + esc(p.operacion) : ''}</p>
-      <div id="ci" class="empty">Cargando captura…</div>
-      ${p.estado === 'pendiente' ? `<input class="nota" id="nt" maxlength="200" placeholder="Nota para el usuario (opcional)">` : ''}
-      <div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button>${p.estado === 'pendiente' ? `<button class="cu-btn" data-r style="color:#c42a20">Rechazar</button><button class="cu-btn p" data-a style="background:#1d8a47;border-color:#1d8a47">Aprobar y activar plan</button>` : ''}</div>`, true);
+      <p class="cu-sub">${esc(PL[p.plan] || p.plan)} · <b>${money(p.monto)}</b> · ${fh(p.creado)}${p.operacion ? ' · Op. ' + esc(p.operacion) : ''} · ${pillP(p.estado)}</p>
+      <div id="ci" class="empty">${p.con_captura ? 'Cargando captura…' : 'La captura de este pago se eliminó para liberar espacio.'}</div>
+      ${p.estado === 'pendiente' ? `<input class="nota" id="nt" maxlength="200" placeholder="Nota para el usuario (opcional)">` : p.nota ? `<p class="note">Nota: ${esc(p.nota)}</p>` : ''}
+      <div class="cu-acts"><button class="cu-btn" data-u>Ver usuario</button><span style="flex:1"></span><button class="cu-btn" data-c>Cerrar</button>${p.estado === 'pendiente' ? `<button class="cu-btn" data-r style="color:#c42a20">Rechazar</button><button class="cu-btn p" data-a style="background:#1d8a47;border-color:#1d8a47">Aprobar y activar plan</button>` : ''}</div>`, true);
     const q = s => m.box.querySelector(s);
     q('[data-c]').onclick = m.close;
-    try { const { captura } = await Cuenta.api('adm_captura', { id: p.id }); q('#ci').outerHTML = `<img class="cap" alt="Captura del pago" src="${esc(captura)}">`; }
-    catch (e) { q('#ci').textContent = e.message; }
+    q('[data-u]').onclick = () => { m.close(); verUsuario(p.user_id); };
+    if (p.con_captura) { try { const { captura } = await api('adm_captura', { id: p.id }); q('#ci').outerHTML = `<img class="cap" alt="Captura del pago" src="${esc(captura)}">`; } catch (e) { q('#ci').textContent = e.message; } }
     const go = async ok => {
       m.box.querySelectorAll('.cu-btn').forEach(b => b.disabled = true);
-      try { await Cuenta.api('adm_revisar', { id: p.id, aprobar: ok, nota: q('#nt') ? q('#nt').value : '' }); m.close(); kpis(); pagos(); }
+      try { await api('adm_revisar', { id: p.id, aprobar: ok, nota: q('#nt') ? q('#nt').value : '' }); m.close(); luego && luego(); contadores(); }
       catch (e) { alertar(e.message); m.box.querySelectorAll('.cu-btn').forEach(b => b.disabled = false); }
     };
     if (q('[data-a]')) { q('[data-a]').onclick = () => go(true); q('[data-r]').onclick = () => go(false); }
     if (aprobar === true) q('[data-a]').focus(); if (aprobar === false) q('#nt').focus();
   }
 
-  async function usuarios() {
-    const v = $('#vista');
-    v.innerHTML = `<div class="bar"><input id="q" type="search" placeholder="Buscar por correo o nombre" aria-label="Buscar usuario"></div><div class="tbl"><div class="empty">Cargando…</div></div>`;
-    const qi = $('#q'); qi.value = busca; let t;
-    qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { busca = qi.value; lista(); }, 300); };
-    const lista = async () => {
-      try {
-        const { usuarios: us } = await Cuenta.api('adm_usuarios', { q: busca });
-        const est = u => u.bloqueado ? ['bloqueado', 'Bloqueado'] : u.licencia ? ['lic', 'Licencia'] : (u.plan_hasta && new Date(u.plan_hasta) > new Date()) ? ['activo', 'Hasta ' + Cuenta.fecha(u.plan_hasta)] : u.plan_hasta ? ['vencido', 'Venció ' + Cuenta.fecha(u.plan_hasta)] : ['sin', 'Sin plan'];
-        v.querySelector('.tbl').innerHTML = us.length ? `<table><thead><tr><th>Usuario</th><th>Registro</th><th>Plan</th><th>Planos</th><th>Acciones</th></tr></thead><tbody>${us.map(u => { const [c, txt] = est(u); return `<tr>
-          <td><b>${esc(u.nombre || '—')}</b>${u.admin ? ' <span class="pill lic">admin</span>' : ''}<small>${esc(u.email)}</small></td><td>${esc(Cuenta.fecha(u.creado))}</td>
-          <td><span class="pill ${c}">${esc(txt)}</span></td><td>${u.planos}</td>
-          <td><div class="acts"><button class="b" data-u="${u.id}" data-x="sumar" data-m="1">+1 mes</button><button class="b" data-u="${u.id}" data-x="sumar" data-m="3">+3 meses</button><button class="b" data-u="${u.id}" data-x="licencia">Dar licencia</button><button class="b no" data-u="${u.id}" data-x="quitar">Quitar plan</button><button class="b no" data-u="${u.id}" data-x="${u.bloqueado ? 'desbloquear' : 'bloquear'}">${u.bloqueado ? 'Desbloquear' : 'Bloquear'}</button></div></td></tr>`; }).join('')}</tbody></table>`
-          : '<div class="empty">No hay usuarios con esa búsqueda.</div>';
-      } catch (e) { v.querySelector('.tbl').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
-    };
-    v.querySelector('.tbl').onclick = async e => {
-      const b = e.target.closest('[data-x]'); if (!b) return;
-      const peligro = ['quitar', 'bloquear'].includes(b.dataset.x);
-      if (peligro && !await Cuenta.dialogo({ titulo: b.dataset.x === 'quitar' ? '¿Quitar el plan?' : '¿Bloquear la cuenta?', texto: b.dataset.x === 'quitar' ? 'El usuario ya no podrá descargar hasta que pague otro plan. Sus planos guardados se conservan.' : 'El usuario no podrá iniciar sesión. Sus planos se conservan y puedes desbloquearlo después.', boton: 'Sí, continuar' })) return;
-      b.disabled = true;
-      try { await Cuenta.api('adm_usuario', { id: +b.dataset.u, accion: b.dataset.x, meses: +b.dataset.m || 1 }); kpis(); lista(); }
-      catch (x) { alertar(x.message); b.disabled = false; }
-    };
-    lista();
+  // Notificaciones de Yape que llegaron desde la app del celular
+  async function yapeRecibidos() {
+    const m = Cuenta.modal(`<h2>Yape recibidos</h2><p class="cu-sub">Pagos que la app de notificaciones de tu celular envió a PLANORA. Los que coinciden con una captura activan el plan solos.</p><div id="yl" class="empty">Cargando…</div><div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button></div>`, true);
+    m.box.querySelector('[data-c]').onclick = m.close;
+    try {
+      const d = await api('adm_yape');
+      m.box.querySelector('#yl').outerHTML = !d.configurado ? `<div class="empty">La app todavía no está conectada. Configúrala en <b>Configuración → App de notificaciones de Yape</b>.</div>`
+        : d.notificaciones.length ? `<div class="tbl" style="max-height:60vh;overflow:auto"><table><thead><tr><th>Fecha</th><th>De</th><th class="n">Monto</th><th>Uso</th></tr></thead><tbody>${d.notificaciones.map(n => `<tr>
+          <td>${fh(n.notificado)}</td><td><b>${esc(n.remitente || '—')}</b><small>${esc(n.metodo)} · ${esc(n.mensaje.slice(0, 90))}</small></td><td class="n"><b>${n.monto != null ? money(+n.monto) : '—'}</b></td>
+          <td>${n.pago_id ? `<span class="pill ok">Activó el pago #${n.pago_id}</span><small>${esc(n.pago_email || '')}</small>` : '<span class="pill mut">Sin captura asociada</span>'}</td></tr>`).join('')}</tbody></table></div>`
+        : `<div class="empty">Aún no llega ninguna notificación. Cuando alguien te pague por Yape, aparecerá aquí.</div>`;
+    } catch (e) { m.box.querySelector('#yl').textContent = e.message; }
   }
-  const alertar = t => Cuenta.dialogo({ titulo: 'No se pudo completar', texto: t, cancelar: '' });
+
+  // =================== PLANES ===================
+  async function planes() {
+    view().innerHTML = cabecera('crown', 'Planes y suscripciones', 'Ventas por plan, suscripciones vigentes y vencimientos') + cargando;
+    let d; try { d = await api('adm_planes'); } catch (e) { view().querySelector('.empty').textContent = e.message; return; }
+    const V = Object.fromEntries(d.ventas.map(v => [v.plan, v])), A = Object.fromEntries(d.distribucion.map(x => [x.plan, x.n]));
+    view().querySelector('.empty').outerHTML = `
+      <section class="grid4">${Object.entries(d.planes).map(([k, p]) => `<div class="card pc"><h3>${esc(p.nombre)}</h3><div class="pr"><small>S/</small> ${num(p.monto)}</div>
+        <dl><dt>Duración</dt><dd>${p.licencia ? 'Permanente' : p.meses + ' mes(es)'}</dd><dt>Ventas aprobadas</dt><dd>${num((V[k] || {}).ventas)}</dd><dt>Ingresos</dt><dd>${money((V[k] || {}).ingresos)}</dd><dt>Vigentes ahora</dt><dd>${num(A[k])}</dd></dl></div>`).join('')}</section>
+      ${A.manual ? `<p class="note" style="margin:-6px 0 14px">${A.manual} suscripción(es) vigente(s) fueron activadas a mano desde el panel, sin pago registrado.</p>` : ''}
+      <section class="g2">
+        <div class="card"><header><h2>${ic('clock')}Vencen en los próximos 30 días</h2></header><div class="tbl mini" style="max-height:480px">${d.vencen.length ? `<table><thead><tr><th>Usuario</th><th>Vence</th><th>Quedan</th><th></th></tr></thead><tbody>${d.vencen.map(u => `<tr><td>${urow(u)}</td><td>${fd(u.plan_hasta)}</td><td>${Math.max(0, Math.ceil((new Date(u.plan_hasta) - Date.now()) / 864e5))} día(s)</td><td><div class="acts"><button class="b sm" data-s="${u.id}">${ic('plus')}1 mes</button><button class="b sm" data-v="${u.id}">Ver</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Ningún plan vence en los próximos 30 días.</div>'}</div></div>
+        <div class="card"><header><h2>${ic('users')}Vencidos en los últimos 60 días</h2></header><div class="tbl mini" style="max-height:480px">${d.vencidos.length ? `<table><thead><tr><th>Usuario</th><th>Venció</th><th></th></tr></thead><tbody>${d.vencidos.map(u => `<tr><td>${urow(u)}</td><td>${fd(u.plan_hasta)}</td><td><div class="acts"><button class="b sm" data-s="${u.id}">${ic('plus')}1 mes</button><button class="b sm" data-v="${u.id}">Ver</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nadie dejó vencer su plan en los últimos 60 días.</div>'}</div></div>
+      </section>
+      <p class="note">Los precios se definen en el código (api/_lib.js y planes.html). Pídeme el cambio cuando quieras ajustarlos.</p>`;
+    view().onclick = async e => {
+      const sb = e.target.closest('[data-s]'), vb = e.target.closest('[data-v]');
+      if (vb) verUsuario(+vb.dataset.v, planes);
+      if (sb) { sb.disabled = true; try { await api('adm_usuario', { id: +sb.dataset.s, accion: 'sumar', meses: 1 }); planes(); } catch (x) { alertar(x.message); sb.disabled = false; } }
+    };
+  }
+
+  // =================== PROYECTOS ===================
+  async function proyectos() {
+    const s = ST.proyectos;
+    view().onclick = null;
+    view().innerHTML = cabecera('folder', 'Proyectos y planos', 'Todos los planos guardados en la nube por tus usuarios') +
+      `<div class="bar"><input class="inp" id="q" type="search" placeholder="Buscar por nombre del plano o usuario" aria-label="Buscar plano"></div><div class="card tbl" id="t">${cargando}</div>`;
+    const q = $('#q'); q.value = s.q; let t;
+    q.oninput = () => { clearTimeout(t); t = setTimeout(() => { s.q = q.value; cargar(); }, 300); };
+    async function cargar() {
+      try {
+        const { planos: l } = await api('adm_proyectos', { q: s.q });
+        const tot = l.reduce((a, p) => a + p.peso, 0);
+        $('#t').innerHTML = l.length ? `<table><thead><tr><th>Plano</th><th>Usuario</th><th>Actualizado</th><th class="n">Peso</th><th></th></tr></thead><tbody>${l.map(p => `<tr>
+          <td><b>${esc(p.nombre)}</b></td><td>${urow({ nombre: p.autor, email: p.email })}</td><td>${rel(p.actualizado)}</td><td class="n">${bytes(p.peso)}</td>
+          <td><div class="acts"><button class="b sm" data-v="${p.user_id}">Ver usuario</button><button class="b sm no" data-b="${p.id}" data-n="${esc(p.nombre)}">${ic('trash')}Borrar</button></div></td></tr>`).join('')}</tbody></table>
+          <p class="note" style="padding:0 14px 12px">${l.length} plano(s) · ${bytes(tot)} en total${l.length >= 500 ? ' · se muestran los 500 más recientes' : ''}.</p>` : '<div class="empty">No hay planos con esa búsqueda.</div>';
+        $('#t').onclick = async e => {
+          const v = e.target.closest('[data-v]'), b = e.target.closest('[data-b]');
+          if (v) verUsuario(+v.dataset.v);
+          if (b && await confirmar('¿Borrar este plano?', `Se borrará "${b.dataset.n}" de la cuenta del usuario. No se puede deshacer.`, 'Borrar plano')) {
+            try { await api('adm_proyecto_borrar', { id: +b.dataset.b }); cargar(); } catch (x) { alertar(x.message); }
+          }
+        };
+      } catch (e) { $('#t').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    }
+    cargar();
+  }
+
+  // =================== ESTADÍSTICAS ===================
+  async function estadisticas() {
+    view().onclick = null;
+    view().innerHTML = cabecera('chart', 'Estadísticas', 'Los últimos 12 meses de tu plataforma') + cargando;
+    let d; try { d = await api('adm_estadisticas'); } catch (e) { view().querySelector('.empty').textContent = e.message; return; }
+    const t = d.totales, conv = t.usuarios ? Math.round(t.pagaron / t.usuarios * 100) : 0, apr = t.aprobados + t.rechazados ? Math.round(t.aprobados / (t.aprobados + t.rechazados) * 100) : 0;
+    const k = (i, cls, tt, v, sub) => `<div class="card kpi"><span class="ic ${cls}">${ic(i)}</span><small>${tt}</small><b>${v}</b><span class="dl">${sub}</span></div>`;
+    view().querySelector('.empty').outerHTML = `<section class="kpis">
+        ${k('coins', 'dk', 'Ingresos totales', money(t.total), num(t.aprobados) + ' pagos aprobados')}
+        ${k('card', '', 'Pago promedio', money(t.ticket), 'por pago aprobado')}
+        ${k('users', '', 'Conversión', conv + '%', `${num(t.pagaron)} de ${num(t.usuarios)} usuarios pagaron`)}
+        ${k('check', 'gr', 'Pagos aprobados', apr + '%', `${num(t.rechazados)} rechazados`)}
+        ${k('clock', '', 'Tiempo de revisión', String(t.horas).replace('.', ',') + ' h', 'promedio hasta aprobar o rechazar')}</section>
+      <section class="g2" style="margin-bottom:16px">
+        <div class="card"><header><h2>${ic('coins')}Ingresos por mes</h2></header><div class="bd"><div class="chart" id="c1"></div></div></div>
+        <div class="card"><header><h2>${ic('userplus')}Usuarios nuevos por mes</h2></header><div class="bd"><div class="chart" id="c2"></div></div></div></section>
+      <div class="card"><header><h2>${ic('chart')}Detalle mensual</h2><span class="sp"></span><button class="b sm" id="ex">${ic('dl')}Exportar CSV</button></header><div class="tbl"><table><thead><tr><th>Mes</th><th class="n">Usuarios nuevos</th><th class="n">Pagos aprobados</th><th class="n">Pagos rechazados</th><th class="n">Ingresos</th><th class="n">Planos actualizados</th></tr></thead>
+        <tbody>${d.meses.slice().reverse().map(x => { const [y, mo] = x.k.split('-'); return `<tr><td>${MES[+mo - 1]} ${y}</td><td class="n">${num(x.nuevos)}</td><td class="n">${num(x.aprobados)}</td><td class="n">${num(x.rechazados)}</td><td class="n"><b>${money(x.ingresos)}</b></td><td class="n">${num(x.planos)}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+    const P = f => d.meses.map(x => { const [y, mo] = x.k.split('-'); return { x: MES[+mo - 1], t: MES[+mo - 1] + ' ' + y, v: x[f] }; });
+    const dib = () => { barras($('#c1'), P('ingresos'), (v, ax) => ax ? (v >= 1000 ? v / 1000 + 'k' : v) : money(v), 'Ingresos por mes'); barras($('#c2'), P('nuevos'), v => num(v), 'Usuarios nuevos por mes'); };
+    dib(); redibujar(dib);
+    $('#ex').onclick = () => csv('estadisticas', [['Mes', 'Usuarios nuevos', 'Pagos aprobados', 'Pagos rechazados', 'Ingresos (S/)', 'Planos actualizados'], ...d.meses.map(x => [x.k, x.nuevos, x.aprobados, x.rechazados, x.ingresos, x.planos])]);
+  }
+
+  // =================== ALMACENAMIENTO ===================
+  async function almacen() {
+    view().onclick = null;
+    view().innerHTML = cabecera('cloud', 'Almacenamiento', 'Cuánto ocupa tu base de datos y qué puedes liberar') + cargando;
+    let d; try { d = await api('adm_almacen'); } catch (e) { view().querySelector('.empty').textContent = e.message; return; }
+    const NT = { app_users: 'Usuarios', app_sessions: 'Sesiones', app_planos: 'Planos', app_pagos: 'Pagos y capturas', app_tickets: 'Consultas', app_ticket_msgs: 'Mensajes de consultas', app_anuncios: 'Anuncios', app_audit: 'Auditoría' };
+    view().querySelector('.empty').outerHTML = `<section class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="card kpi"><span class="ic dk">${ic('db')}</span><small>Base de datos completa</small><b>${bytes(d.total.base)}</b><span class="dl">Incluye índices y espacio reservado</span></div>
+        <div class="card kpi"><span class="ic">${ic('folder')}</span><small>Planos guardados</small><b>${bytes(d.total.planos)}</b><span class="dl">${num(d.total.n_planos)} planos</span></div>
+        <div class="card kpi"><span class="ic">${ic('card')}</span><small>Capturas de pago</small><b>${bytes(d.total.capturas)}</b><span class="dl">${num(d.total.n_capturas)} imágenes</span></div></section>
+      <section class="g2" style="margin-bottom:16px">
+        <div class="card"><header><h2>${ic('db')}Espacio por tipo de dato</h2></header><div class="bd">${hbars(d.tablas.sort((a, b) => b.bytes - a.bytes).map(x => ({ k: NT[x.tabla] || x.tabla, v: x.bytes })), bytes)}</div></div>
+        <div class="card"><header><h2>${ic('trash')}Liberar espacio</h2></header><div class="bd"><p style="margin:0 0 10px;color:var(--mut)">Borra las capturas de pagos <b>ya revisados</b>. El registro del pago (monto, fecha, estado) se conserva; solo se elimina la imagen.</p>
+          ${d.purga.map(x => `<div class="list"><div><div style="flex:1"><b>Revisados hace más de ${x.dias} días</b><small style="display:block;color:var(--mut)">${num(x.n)} captura(s) · ${bytes(x.bytes)}</small></div><button class="b sm no" data-p="${x.dias}" ${x.n ? '' : 'disabled'}>${ic('trash')}Borrar capturas</button></div></div>`).join('')}</div></div></section>
+      <div class="card"><header><h2>${ic('users')}Usuarios que más espacio ocupan</h2></header><div class="tbl">${d.top.length ? `<table><thead><tr><th>Usuario</th><th class="n">Planos</th><th class="n">Espacio</th><th></th></tr></thead><tbody>${d.top.map(u => `<tr><td>${urow(u)}</td><td class="n">${u.n}</td><td class="n"><b>${bytes(u.b)}</b></td><td><button class="b sm" data-v="${u.id}">Ver</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Aún no hay planos guardados.</div>'}</div></div>`;
+    view().onclick = async e => {
+      const p = e.target.closest('[data-p]'), v = e.target.closest('[data-v]');
+      if (v) verUsuario(+v.dataset.v);
+      if (p && await confirmar('¿Borrar capturas antiguas?', `Se borrarán las imágenes de pagos revisados hace más de ${p.dataset.p} días. Los registros de pago se conservan. No se puede deshacer.`, 'Borrar capturas')) {
+        try { const r = await api('adm_purgar', { dias: +p.dataset.p }); await Cuenta.dialogo({ titulo: 'Espacio liberado', texto: `Se borraron ${r.n} captura(s).`, cancelar: '' }); almacen(); } catch (x) { alertar(x.message); }
+      }
+    };
+  }
+
+  // =================== SOPORTE ===================
+  async function soporte(id) {
+    const s = ST.soporte;
+    view().onclick = null;
+    view().innerHTML = cabecera('headset', 'Soporte técnico', 'Consultas que tus usuarios envían desde el menú de su cuenta') +
+      `<div class="bar"><div class="seg" role="group" aria-label="Estado">${[['abierto', 'Por responder'], ['respondido', 'Respondidas'], ['cerrado', 'Cerradas'], ['todos', 'Todas']].map(([k, t]) => `<button data-e="${k}">${t}</button>`).join('')}</div></div><div class="card tbl" id="t">${cargando}</div>`;
+    view().querySelector('[aria-label=Estado]').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { s.estado = b.dataset.e; cargar(); } };
+    async function cargar() {
+      view().querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === s.estado));
+      try {
+        const { tickets: l } = await api('adm_tickets', { estado: s.estado });
+        $('#t').innerHTML = l.length ? `<table><thead><tr><th>Asunto</th><th>Usuario</th><th>Estado</th><th class="n">Mensajes</th><th>Última actividad</th></tr></thead><tbody>${l.map(t => `<tr class="cl" data-t="${t.id}">
+          <td><b>${esc(t.asunto)}</b><small>#${t.id} · abierta ${fd(t.creado)}</small></td><td>${urow(t)}</td><td>${pillT(t.estado)}</td><td class="n">${t.mensajes}</td><td>${rel(t.actualizado)}</td></tr>`).join('')}</tbody></table>`
+          : `<div class="empty">${s.estado === 'abierto' ? 'No hay consultas por responder.' : 'No hay consultas en esta lista.'}</div>`;
+        $('#t').onclick = e => { const r = e.target.closest('[data-t]'); if (r) verTicket(+r.dataset.t, cargar); };
+      } catch (e) { $('#t').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    }
+    await cargar();
+    if (id) verTicket(id, cargar);
+  }
+  async function verTicket(id, luego) {
+    const m = Cuenta.modal(cargando, true);
+    m.ov.addEventListener('cerrar', () => { if (location.hash.startsWith('#soporte/')) history.replaceState(null, '', '#soporte'); });
+    const pinta = async () => {
+      let d; try { d = await api('adm_ticket', { id }); } catch (e) { m.box.innerHTML = `<p>${esc(e.message)}</p><div class="cu-acts"><button class="cu-btn" data-c>Cerrar</button></div>`; m.box.querySelector('[data-c]').onclick = m.close; return; }
+      const t = d.ticket;
+      m.box.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h2>${esc(t.asunto)}</h2><p class="cu-sub">#${t.id} · ${esc(t.nombre || '')} &lt;${esc(t.email)}&gt;</p></div>${pillT(t.estado)}</div>
+        <div class="thread">${d.mensajes.map(x => `<div class="msg ${x.autor === 'admin' ? 'adm' : ''}">${esc(x.texto)}<small>${x.autor === 'admin' ? 'Tú' : esc(t.nombre || t.email)} · ${fh(x.creado)}</small></div>`).join('')}</div>
+        <textarea class="ta" id="rt" maxlength="3000" placeholder="Escribe tu respuesta…"></textarea>
+        <div class="cu-acts"><button class="cu-btn" data-us>Ver usuario</button><span style="flex:1"></span>
+          ${t.estado === 'cerrado' ? '<button class="cu-btn" data-re>Reabrir</button>' : '<button class="cu-btn" data-ce>Cerrar sin responder</button>'}
+          <button class="cu-btn" data-rc>Responder y cerrar</button><button class="cu-btn p" data-r>Responder</button></div>`;
+      const th = m.box.querySelector('.thread'); th.scrollTop = th.scrollHeight;
+      const q = s => m.box.querySelector(s);
+      const env = async (body) => { m.box.querySelectorAll('.cu-btn').forEach(b => b.disabled = true); try { await api('adm_ticket_responder', { id, ...body }); luego && luego(); contadores(); await pinta(); } catch (e) { alertar(e.message); m.box.querySelectorAll('.cu-btn').forEach(b => b.disabled = false); } };
+      q('[data-r]').onclick = () => env({ texto: q('#rt').value });
+      q('[data-rc]').onclick = () => env({ texto: q('#rt').value, cerrar: true });
+      if (q('[data-ce]')) q('[data-ce]').onclick = () => env({ estado: 'cerrado' });
+      if (q('[data-re]')) q('[data-re]').onclick = () => env({ estado: 'abierto' });
+      q('[data-us]').onclick = () => { m.close(); verUsuario(t.user_id); };
+      setTimeout(() => q('#rt').focus(), 30);
+    };
+    pinta();
+  }
+
+  // =================== ANUNCIOS ===================
+  async function anuncios() {
+    view().onclick = null;
+    view().innerHTML = cabecera('bell', 'Anuncios y notificaciones', 'Avisos que ven tus usuarios en el programa y en la página de planes', `<button class="b p" id="na">${ic('plus')}Nuevo anuncio</button>`) +
+      `<section class="g2"><div class="card"><header><h2>${ic('mega')}Anuncios</h2></header><div class="bd" id="al">${cargando}</div></div>
+       <div class="card"><header><h2>${ic('bell')}Tus notificaciones</h2></header><div class="bd drop" style="position:static;box-shadow:none;border:0;padding:0;max-height:none" id="nl">${cargando}</div></div></section>`;
+    $('#na').onclick = () => editarAnuncio(null, cargar);
+    const TA = { info: ['mut', 'Información'], aviso: ['warn', 'Aviso'], promo: ['bad', 'Promoción'] };
+    async function cargar() {
+      try {
+        const { anuncios: l } = await api('adm_anuncios');
+        $('#al').innerHTML = l.length ? l.map(a => { const vig = a.activo && (!a.hasta || new Date(a.hasta) > new Date()); return `<div class="an"><div class="tx"><b>${esc(a.titulo)}</b>${a.texto ? `<p>${esc(a.texto)}</p>` : ''}
+          <span class="pill ${TA[a.tipo][0]}">${TA[a.tipo][1]}</span> <span class="pill ${vig ? 'ok' : 'mut'}">${vig ? 'Visible' : a.activo ? 'Expirado' : 'Oculto'}</span> <small style="color:var(--mut)">${a.hasta ? 'Hasta el ' + fd(a.hasta) : 'Sin fecha de fin'}</small></div>
+          <input type="checkbox" class="sw" data-sw="${a.id}" ${a.activo ? 'checked' : ''} aria-label="Mostrar anuncio"><button class="b sm" data-ed="${a.id}">Editar</button><button class="b sm no" data-del="${a.id}" aria-label="Borrar">${ic('trash')}</button></div>`; }).join('')
+          : '<div class="empty">No has publicado anuncios. Úsalos para avisar mantenimientos, promociones o novedades.</div>';
+        $('#al').onclick = async e => {
+          const ed = e.target.closest('[data-ed]'), del = e.target.closest('[data-del]');
+          if (ed) editarAnuncio(l.find(a => a.id === +ed.dataset.ed), cargar);
+          if (del && await confirmar('¿Borrar el anuncio?', 'Dejará de mostrarse y se eliminará.', 'Borrar')) { try { await api('adm_anuncio_borrar', { id: +del.dataset.del }); cargar(); } catch (x) { alertar(x.message); } }
+        };
+        $('#al').onchange = async e => {
+          const sw = e.target.closest('[data-sw]'); if (!sw) return; const a = l.find(x => x.id === +sw.dataset.sw);
+          try { await api('adm_anuncio_guardar', { ...a, hasta: a.hasta ? new Date(a.hasta).toISOString().slice(0, 10) : '', activo: sw.checked }); cargar(); } catch (x) { alertar(x.message); sw.checked = !sw.checked; }
+        };
+      } catch (e) { $('#al').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+      await contadores(); const n = contadores.ult;
+      $('#nl').innerHTML = (n && notifHTML(n, true)) || '<div class="vacio">Todo al día. No hay nada pendiente.</div>';
+    }
+    cargar();
+  }
+  function editarAnuncio(a, luego) {
+    a = a || { titulo: '', texto: '', tipo: 'info', activo: true, hasta: null };
+    const m = Cuenta.modal(`<h2>${a.id ? 'Editar anuncio' : 'Nuevo anuncio'}</h2><p class="cu-sub">Se muestra como aviso a los usuarios en el programa y en la página de planes.</p>
+      <form novalidate><div class="cu-f"><label for="a1">Título</label><input id="a1" maxlength="120"></div>
+      <div class="cu-f"><label for="a2">Mensaje (opcional)</label><textarea class="ta" id="a2" maxlength="600" style="min-height:80px"></textarea></div>
+      <div class="cu-f"><label for="a3">Tipo</label><select id="a3" class="sel" style="width:100%;height:40px"><option value="info">Información</option><option value="aviso">Aviso importante</option><option value="promo">Promoción</option></select></div>
+      <div class="cu-f"><label for="a4">Mostrar hasta (opcional)</label><input id="a4" type="date"></div>
+      <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" class="sw" id="a5"> Visible para los usuarios</label>
+      <p class="cu-err" role="alert"></p><div class="cu-acts"><button type="button" class="cu-btn" data-c>Cancelar</button><button class="cu-btn p" type="submit">Guardar</button></div></form>`);
+    const q = s => m.box.querySelector(s);
+    q('#a1').value = a.titulo; q('#a2').value = a.texto; q('#a3').value = a.tipo; q('#a4').value = a.hasta ? new Date(a.hasta).toISOString().slice(0, 10) : ''; q('#a5').checked = a.activo;
+    q('[data-c]').onclick = m.close;
+    q('form').onsubmit = async e => {
+      e.preventDefault(); q('.cu-err').textContent = ''; q('[type=submit]').disabled = true;
+      try { await api('adm_anuncio_guardar', { id: a.id, titulo: q('#a1').value, texto: q('#a2').value, tipo: q('#a3').value, hasta: q('#a4').value, activo: q('#a5').checked }); m.close(); luego ? luego() : (location.hash = 'anuncios'); }
+      catch (x) { q('.cu-err').textContent = x.message; q('[type=submit]').disabled = false; }
+    };
+    setTimeout(() => q('#a1').focus(), 30);
+  }
+
+  // =================== SEGURIDAD ===================
+  const ACC = { acceso: 'Ingreso al panel', acceso_fallido: 'Intento de ingreso fallido', salida: 'Cierre de sesión', clave: 'Cambio de contraseña', pago_aprobado: 'Pago aprobado', pago_rechazado: 'Pago rechazado', usuario_creado: 'Usuario registrado', usuario_sumar: 'Meses agregados', usuario_quitar: 'Plan quitado', usuario_licencia: 'Licencia otorgada', usuario_bloquear: 'Usuario suspendido', usuario_desbloquear: 'Usuario reactivado', usuario_nombre: 'Nombre editado', usuario_clave: 'Contraseña de usuario cambiada', usuario_eliminar: 'Usuario eliminado', plano_borrado: 'Plano borrado', capturas_purgadas: 'Capturas borradas', ticket_respondido: 'Consulta respondida', ticket_cerrado: 'Consulta cerrada', ticket_abierto: 'Consulta reabierta', anuncio_creado: 'Anuncio creado', anuncio_editado: 'Anuncio editado', anuncio_borrado: 'Anuncio borrado', sesiones_cerradas: 'Sesiones cerradas', configuracion: 'Configuración' };
+  async function seguridad() {
+    const s = ST.seg;
+    view().onclick = null;
+    view().innerHTML = cabecera('shield', 'Seguridad y auditoría', 'Quién entró al panel y qué cambios se hicieron', ADM.panel ? `<button class="b" id="ck">${ic('key')}Cambiar contraseña</button>` : '') + cargando;
+    if ($('#ck')) $('#ck').onclick = clave;
+    let d; try { d = await api('adm_auditoria', { q: s.q }); } catch (e) { view().querySelector('.empty').textContent = e.message; return; }
+    view().querySelector('.empty').outerHTML = `<section class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="card kpi"><span class="ic gr">${ic('shield')}</span><small>Sesiones de administrador abiertas</small><b>${d.sesiones.length}</b><span class="dl">Duran 12 horas</span></div>
+        <div class="card kpi ${d.fallidos7d ? 'hl' : ''}"><span class="ic">${ic('key')}</span><small>Intentos fallidos (7 días)</small><b>${d.fallidos7d}</b><span class="dl">Tras 8 seguidos se bloquea 15 min</span></div>
+        <div class="card kpi"><span class="ic dk">${ic('clock')}</span><small>Acciones registradas</small><b>${d.registros.length}${d.registros.length >= 300 ? '+' : ''}</b><span class="dl">Se guardan todas</span></div></section>
+      <section class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+        <div class="card"><header><h2>${ic('shield')}Sesiones abiertas</h2><span class="sp"></span>${d.sesiones.length > 1 ? '<button class="b sm no" id="cs">Cerrar las demás</button>' : ''}</header>
+          <div class="bd list">${d.sesiones.map(x => `<div><div style="flex:1"><b>${x.actual ? 'Esta sesión' : 'Otra sesión'}</b><small style="display:block;color:var(--mut)">Desde ${fh(x.creado)} · IP ${esc(x.ip || '—')}</small></div>${x.actual ? '<span class="pill ok">Actual</span>' : ''}</div>`).join('') || '<div class="empty">Sin sesiones del panel (entraste con una cuenta administradora).</div>'}</div></div>
+        <div class="card"><header><h2>${ic('clock')}Registro de actividad</h2><span class="sp"></span><input class="inp" id="q" type="search" placeholder="Buscar en el registro" aria-label="Buscar en el registro" style="width:220px;height:34px"></header>
+          <div class="tbl mini" style="max-height:560px">${d.registros.length ? `<table><thead><tr><th>Fecha</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead><tbody>${d.registros.map(r => `<tr><td style="white-space:nowrap">${fh(r.creado)}</td><td>${r.accion === 'acceso_fallido' ? '<span class="pill bad">' + ACC[r.accion] + '</span>' : esc(ACC[r.accion] || r.accion)}</td><td>${esc(r.detalle)}</td><td><small>${esc(r.ip)}</small></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Sin registros.</div>'}</div></div></section>`;
+    const q = $('#q'); q.value = s.q; let t; q.oninput = () => { clearTimeout(t); t = setTimeout(() => { s.q = q.value; seguridad().then(() => { const i = $('#q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }); }, 400); };
+    if ($('#cs')) $('#cs').onclick = async () => { if (await confirmar('¿Cerrar las demás sesiones?', 'Quien esté usando el panel en otro equipo tendrá que volver a entrar.')) { try { await api('adm_cerrar_sesiones'); seguridad(); } catch (x) { alertar(x.message); } } };
+  }
+  function clave() {
+    const m = Cuenta.modal(`<h2>Cambiar contraseña del panel</h2><p class="cu-sub">Al cambiarla se cierran las demás sesiones de administrador.</p>
+      <form novalidate><div class="cu-f"><label for="c1">Contraseña actual</label><input id="c1" type="password" autocomplete="current-password"></div>
+        <div class="cu-f"><label for="c2">Nueva contraseña</label><input id="c2" type="password" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></div>
+        <div class="cu-f"><label for="c3">Repite la nueva contraseña</label><input id="c3" type="password" autocomplete="new-password"></div>
+        <p class="cu-err" role="alert"></p><div class="cu-acts"><button type="button" class="cu-btn" data-c>Cancelar</button><button class="cu-btn p" type="submit">Guardar</button></div></form>`);
+    const q = s => m.box.querySelector(s), err = q('.cu-err');
+    q('[data-c]').onclick = m.close;
+    q('form').onsubmit = async e => {
+      e.preventDefault(); err.textContent = '';
+      if (q('#c2').value !== q('#c3').value) { err.textContent = 'Las contraseñas nuevas no coinciden.'; return; }
+      q('[type=submit]').disabled = true;
+      try { await api('adm_clave', { actual: q('#c1').value, nueva: q('#c2').value }); m.close(); Cuenta.dialogo({ titulo: 'Contraseña cambiada', texto: 'Desde ahora entra al panel con tu nueva contraseña.', cancelar: '' }); }
+      catch (x) { err.textContent = x.message; q('[type=submit]').disabled = false; }
+    };
+    setTimeout(() => q('#c1').focus(), 30);
+  }
+
+  // =================== CONFIGURACIÓN ===================
+  async function config() {
+    view().onclick = null;
+    view().innerHTML = cabecera('gear', 'Configuración', 'Tu perfil de administrador y datos del sistema') + cargando;
+    let d; try { d = await api('adm_config'); } catch (e) { view().querySelector('.empty').textContent = e.message; return; }
+    view().querySelector('.empty').outerHTML = `<section class="g2">
+      <div class="card"><header><h2>${ic('users')}Perfil del administrador</h2></header><div class="bd"><form id="pf" novalidate>
+        <div class="cu-f"><label for="f1">Nombre que se muestra en el panel</label><input id="f1" maxlength="60" placeholder="Ej.: Katherin Leyva"></div>
+        <div class="cu-f"><label>Usuario de acceso</label><input value="${esc(d.usuario)}" disabled></div>
+        <p class="cu-err" role="alert"></p><div class="cu-acts" style="justify-content:flex-start">${ADM.panel ? `<button type="button" class="b" id="ck">${ic('key')}Cambiar contraseña</button>` : ''}<button class="b p" type="submit">Guardar</button></div></form></div></div>
+      <div class="card"><header><h2>${ic('crown')}Planes a la venta</h2></header><div class="tbl"><table><thead><tr><th>Plan</th><th>Duración</th><th class="n">Precio</th></tr></thead><tbody>${Object.values(d.planes).map(p => `<tr><td>${esc(p.nombre)}</td><td>${p.licencia ? 'Permanente' : p.meses + ' mes(es)'}</td><td class="n"><b>${money(p.monto)}</b></td></tr>`).join('')}</tbody></table></div>
+        <p class="note" style="padding:0 18px 16px">Los precios se cambian en el código (api/_lib.js y planes.html) para que la web y el cobro coincidan.</p></div></section>
+      <div class="card" style="margin-top:14px"><header><h2>${ic('bell')}App de notificaciones de Yape</h2></header><div class="bd" id="ya">Cargando…</div></div>
+      <div class="card" style="margin-top:14px"><header><h2>${ic('pkg')}Marca</h2></header><div class="bd" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><img src="img/planora-logo.png" alt="Logo PLANORA" style="width:240px;border:1px solid var(--ln);border-radius:10px;padding:10px;background:#fff"><p style="color:var(--mut);margin:0;max-width:440px">El logo del panel está en la carpeta <b>img/</b> (planora-logo.png y planora-icono.png). Reemplaza esos archivos para cambiarlo.</p></div></div>`;
+    $('#f1').value = d.nombre_admin;
+    if ($('#ck')) $('#ck').onclick = clave;
+    const base = location.origin + '/api/v1';
+    const pintaYape = async () => {
+      try {
+        const y = await api('adm_yape');
+        $('#ya').innerHTML = `<p style="margin:0 0 10px">${y.configurado ? `<span class="pill ok">Conectada</span> ${y.ultimo ? 'Última notificación: ' + fh(y.ultimo) + ' · ' + y.total + ' recibida(s).' : 'Aún no llega ninguna notificación.'}` : '<span class="pill warn">Sin configurar</span> Genera un código y ponlo en la app de tu celular.'}</p>
+          <ol class="note" style="margin:0 0 12px;padding-left:18px;line-height:1.7"><li>En la app de tu celular, en <b>Dirección del servidor</b>, escribe: <code class="cp">${esc(base)}</code></li><li>Pulsa <b>Generar código</b> aquí y cópialo en <b>Código del dispositivo</b> de la app.</li><li>Prueba la conexión en la app. Desde ahí, cada Yape que recibas activa solo el plan del cliente que subió su captura (mismo monto, mismo titular y hora cercana).</li></ol>
+          <div class="cu-acts" style="justify-content:flex-start"><button class="b p" id="yg">${ic('key')}${y.configurado ? 'Generar código nuevo' : 'Generar código'}</button><button class="b" id="yv">Ver Yape recibidos</button></div><div id="yc"></div>`;
+        $('#yv').onclick = yapeRecibidos;
+        $('#yg').onclick = async () => {
+          if (y.configurado && !await confirmar('¿Generar un código nuevo?', 'El código anterior deja de funcionar: tendrás que poner el nuevo en la app de tu celular.', 'Sí, generar')) return;
+          try { const r = await api('adm_yape_codigo'); await pintaYape();
+            $('#yc').innerHTML = `<div class="card" style="margin-top:12px;padding:14px;background:#fff8e1;border-color:#f1dc9c"><b>Código del dispositivo</b> (cópialo ahora, no se vuelve a mostrar):<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><code class="cp" style="font-size:14px;word-break:break-all">${esc(r.codigo)}</code><button class="b sm" id="ycp">Copiar</button></div></div>`;
+            $('#ycp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(r.codigo); $('#ycp').textContent = 'Copiado'; };
+          } catch (e) { alertar(e.message); }
+        };
+      } catch (e) { $('#ya').textContent = e.message; }
+    };
+    pintaYape();
+    $('#pf').onsubmit = async e => {
+      e.preventDefault(); const b = e.target.querySelector('[type=submit]'); b.disabled = true;
+      try { await api('adm_config_guardar', { nombre_admin: $('#f1').value }); const r = await api('adm_me'); entrar(r); location.hash = 'config'; }
+      catch (x) { e.target.querySelector('.cu-err').textContent = x.message; b.disabled = false; }
+    };
+  }
+
+  iniciar();
 })();
 </script>
 </body>

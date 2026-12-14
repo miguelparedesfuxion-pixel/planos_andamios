@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/v1/payments/device/ping", "destination": "/api/app?a=dev_ping" },
+    { "source": "/api/v1/payments/device/notifications", "destination": "/api/app?a=dev_notif" }
+  ]
+}

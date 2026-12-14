@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planes · Planos de andamio</title>
+<link rel="icon" href="img/planora-icono.png">
+<title>Planes · PLANORA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +15,8 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .top{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--pn);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand b{font-size:16px}
+.brand img{width:54px;height:auto;display:block}
+.brand b{font-size:18px;font-weight:800}.brand .wm{letter-spacing:.05em}.brand .wm span{color:#e0201a}
 .top nav{display:flex;align-items:center;gap:10px}
 .lnk{font-weight:600;text-decoration:none;color:var(--mut);padding:8px 10px;border-radius:7px}
 .lnk:hover{background:var(--bg);color:var(--ink)}
@@ -25,9 +27,8 @@ a{color:inherit}
 .state{max-width:680px;margin:0 auto 28px;padding:12px 16px;border-radius:10px;background:var(--pn);border:1px solid var(--ln);text-align:center;font-size:14px}
 .state:empty{display:none}
 .state.ok{background:var(--oks);border-color:#bfe5cd;color:#145c31}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:980px;margin-inline:auto}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{position:relative;display:flex;flex-direction:column;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:24px 20px 20px}
 .card.best{border:2px solid var(--acc);box-shadow:0 12px 30px rgba(215,38,30,.12)}
 .card.dark{background:#16191d;color:#fff;border-color:#16191d}
@@ -82,18 +83,19 @@ tr:last-child td{border-bottom:0}
 .drop:hover,.drop.over{border-color:var(--acc);background:var(--accs)}
 .drop img{max-height:180px;max-width:100%;border-radius:8px}
 .note{font-size:12px;color:var(--mut);margin:8px 0 0}
+.spin{width:44px;height:44px;margin:4px auto 14px;border-radius:50%;border:4px solid #f1d5d3;border-top-color:#e0201a;animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#d7261e"/><path d="M8 24V6M22 24V6M8 10h14M8 17h14M8 24h14M8 10l14 7M8 17l14 7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><b>Planos de andamio</b></a>
-  <nav><a class="lnk" href="index.html">Abrir el programa</a><div id="acct"></div></nav>
+  <a class="brand" href="index.html" aria-label="PLANORA, inicio"><img src="img/planora-icono.png" alt="" width="240" height="117"><b><span class="wm">PLANO<span>RA</span></span></b></a>
+  <nav><a class="lnk" href="app.html">Abrir el programa</a><div id="acct"></div></nav>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <h1>Láminas de andamio listas en minutos</h1>
-    <p>Plantas, elevaciones, cálculo de carga por apoyo, lista de materiales, rótulo, fotos, firma y sello. Descarga en PDF y DXF para AutoCAD. Tus planos quedan guardados en la nube.</p>
+    <h1>Tus planos de obra listos en minutos</h1>
+    <p>91 tipos de plano en 11 especialidades: arquitectura, estructuras, instalaciones, topografía, andamios y más. Rótulo, leyenda y cuadros automáticos. Descarga en PDF y DXF para programas CAD. Tus planos quedan guardados en la nube.</p>
   </section>
   <div class="state" id="state"></div>
 
@@ -117,18 +119,12 @@ tr:last-child td{border-bottom:0}
       <ul><li>Todo lo del plan de 1 mes</li><li>90 días de acceso</li><li>Editor CAD incluido</li><li>El mejor precio por mes</li></ul>
       <button class="btn p" data-plan="m3">Elegir 3 meses</button>
     </article>
-    <article class="card dark">
-      <h2>Programa propio</h2><p class="d">El programa es tuyo, con tu marca</p>
-      <div class="price"><small>S/</small><b>3,000</b></div><div class="per">pago único · sin mensualidades</div>
-      <ul><li>Acceso permanente</li><li>Tu logo, colores y datos de empresa</li><li>Instalado en tu propio dominio</li><li>Notas y rótulo con tu formato</li></ul>
-      <button class="btn" data-plan="lic">Conversar por WhatsApp</button>
-    </article>
   </section>
 
   <section class="how" aria-label="Cómo pagar">
     <div><b><span>1</span>Elige tu plan</b><p>Crea tu cuenta o inicia sesión y pulsa el plan que quieres.</p></div>
     <div><b><span>2</span>Paga con Yape</b><p>Escanea el QR desde tu app de Yape y paga el monto exacto del plan.</p></div>
-    <div><b><span>3</span>Sube la captura</b><p>Adjunta la captura del pago. Revisamos y activamos tu plan, normalmente el mismo día. Para el programa propio, envíala por WhatsApp al 922 466 492.</p></div>
+    <div><b><span>3</span>Sube la captura</b><p>Adjunta la captura y el nombre del titular del Yape. Confirmamos el pago con Yape y tu plan se activa al instante.</p></div>
   </section>
 
   <section id="mis" hidden>
@@ -177,7 +173,7 @@ tr:last-child td{border-bottom:0}
   const WHATSAPP = '51922466492';
   function personalizado() {
     const u = Cuenta.user;
-    const texto = 'Hola, quiero el Programa propio con mi marca (S/ 3,000) de Planos de andamio.' + (u ? ' Mi cuenta: ' + u.email + '.' : '') + ' Te envío la captura del pago por Yape.';
+    const texto = 'Hola, quiero el Programa propio con mi marca (S/ 3,000) de PLANORA.' + (u ? ' Mi cuenta: ' + u.email + '.' : '') + ' Te envío la captura del pago por Yape.';
     const wa = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
     const m = Cuenta.modal(`
       <h2>Programa propio con tu marca</h2><p class="cu-sub">Paga con Yape y envíanos la captura por WhatsApp. Ahí conversamos los detalles: tu logo, colores, dominio y la instalación.</p>
@@ -198,13 +194,14 @@ tr:last-child td{border-bottom:0}
     if (!Cuenta.user) { const u = await Cuenta.ingresar({ titulo: 'Crea tu cuenta para continuar', motivo: 'El plan se activa en tu cuenta. Así tus planos quedan guardados.', registro: true }); if (!u) return; }
     const p = PL[plan];
     const m = Cuenta.modal(`
-      <h2>${esc(p.n)}</h2><p class="cu-sub">Paga con Yape y sube la captura. Activamos tu plan cuando verifiquemos el pago.</p>
+      <h2>${esc(p.n)}</h2><p class="cu-sub">Paga con Yape y sube la captura. Tu plan se activa al instante cuando Yape confirma el pago.</p>
       <div class="pay">
         <div><img class="qr" src="yape-qr.png" alt="Código QR de Yape para pagar"></div>
         <div>
           <div class="amt"><small>Monto a pagar</small><b>${money(p.m)}</b></div>
           <ol class="steps"><li>Abre Yape y escanea el código QR.</li><li>Paga exactamente <b>${money(p.m)}</b>.</li><li>Toma una captura de la constancia y súbela aquí.</li></ol>
           <label class="drop" id="drop" tabindex="0"><span id="dropT">Haz clic o arrastra aquí la captura del pago</span><input type="file" id="cap" accept="image/png,image/jpeg,image/webp" hidden></label>
+          <div class="cu-f"><label for="pg">Nombre del titular del Yape con el que pagaste</label><input id="pg" maxlength="80" autocomplete="name" placeholder="Como aparece en tu Yape, ej.: Juan Pérez"></div>
           <div class="cu-f"><label for="op">N° de operación (opcional)</label><input id="op" maxlength="40" inputmode="numeric"></div>
           <p class="cu-err" id="err" role="alert"></p>
         </div>
@@ -224,15 +221,43 @@ tr:last-child td{border-bottom:0}
     d.addEventListener('dragleave', () => d.classList.remove('over'));
     d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); usar(e.dataTransfer.files[0]); });
     q('[data-c]').onclick = m.close;
+    q('#pg').value = (Cuenta.user && Cuenta.user.nombre) || '';
     q('#env').onclick = async () => {
+      const pagador = q('#pg').value.trim();
+      if (pagador.length < 3) { q('#err').textContent = 'Escribe el nombre del titular del Yape con el que pagaste.'; q('#pg').focus(); return; }
       q('#env').disabled = true; q('#err').textContent = '';
       try {
-        await Cuenta.api('pagar', { plan, captura: data, operacion: q('#op').value.trim() });
+        const j = await Cuenta.api('pagar', { plan, captura: data, operacion: q('#op').value.trim(), pagador });
         m.close();
-        await Cuenta.dialogo({ titulo: '¡Captura recibida!', texto: 'Revisaremos tu pago y activaremos tu plan, normalmente el mismo día. Puedes ver el estado en "Mis pagos". Mientras tanto puedes seguir diseñando y guardando tus planos.', boton: 'Entendido', cancelar: '' });
-        misPagos();
+        verificar(j.pago);
       } catch (e) { q('#err').textContent = e.message; q('#env').disabled = false; }
     };
+  }
+  // Espera la confirmación de Yape (llega desde el celular del administrador) y activa el plan sin esperar a nadie.
+  async function verificar(pago) {
+    const listo = async () => {
+      await Cuenta.refrescar(); misPagos();
+      await Cuenta.dialogo({ titulo: '¡Pago verificado! 🎉', texto: 'Yape confirmó tu pago de ' + money(pago.monto) + '. Tu plan ya está activo: puedes descargar tus láminas en PDF, DXF y SVG.', boton: 'Abrir el programa', href: 'app.html', cancelar: 'Seguir aquí' });
+    };
+    if (pago.estado === 'aprobado') return listo();
+    misPagos();
+    const m = Cuenta.modal(`<div style="text-align:center"><div class="spin" aria-hidden="true"></div><h2>Verificando tu pago con Yape…</h2>
+      <p class="cu-sub" id="vt">Estamos confirmando que llegaron ${money(pago.monto)}. Normalmente toma menos de un minuto. No cierres esta página.</p>
+      <div class="cu-acts" style="justify-content:center"><button class="cu-btn" data-c>Cerrar y avisarme después</button></div></div>`);
+    let vivo = true; m.box.querySelector('[data-c]').onclick = () => { vivo = false; m.close(); };
+    const fin = Date.now() + 4 * 60e3;
+    while (vivo && Date.now() < fin) {
+      await new Promise(r => setTimeout(r, 5000));
+      if (!vivo) return;
+      try {
+        const j = await Cuenta.api('mispagos'), p = j.pagos.find(x => x.id === pago.id);
+        if (p && p.estado === 'aprobado') { vivo = false; m.close(); return listo(); }
+        if (p && p.estado === 'rechazado') { vivo = false; m.close(); misPagos(); return Cuenta.dialogo({ titulo: 'Pago no aprobado', texto: p.nota || 'No pudimos confirmar tu pago. Escríbenos por WhatsApp al 922 466 492.', boton: 'Entendido', cancelar: '' }); }
+      } catch (e) { }
+    }
+    if (!vivo) return;
+    m.close(); misPagos();
+    Cuenta.dialogo({ titulo: 'Seguimos verificando', texto: 'Todavía no recibimos la confirmación de Yape. Revisaremos tu captura y activaremos tu plan lo antes posible (normalmente el mismo día). Verás el estado en "Mis pagos".', boton: 'Entendido', cancelar: '' });
   }
   document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => pagar(b.dataset.plan));
 })();
