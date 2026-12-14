@@ -994,7 +994,7 @@ textarea.ta{width:100%;min-height:90px;padding:10px 12px;border:1px solid var(--
         $('#yg').onclick = async () => {
           if (y.configurado && !await confirmar('¿Generar un código nuevo?', 'El código anterior deja de funcionar: tendrás que poner el nuevo en la app de tu celular.', 'Sí, generar')) return;
           try { const r = await api('adm_yape_codigo'); await pintaYape();
-            $('#yc').innerHTML = `<div class="card" style="margin-top:12px;padding:14px;background:#fff8e1;border-color:#f1dc9c"><b>Código del dispositivo</b> (cópialo ahora, no se vuelve a mostrar):<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><code class="cp" style="font-size:14px;word-break:break-all">${esc(r.codigo)}</code><button class="b sm" id="ycp">Copiar</button></div></div>`;
+            $('#yc').innerHTML = `<div class="card" style="margin-top:12px;padding:14px;background:#fff8e1;border-color:#f1dc9c"><b>Código del dispositivo</b> (cópialo ahora, no se vuelve a mostrar):<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><code class="cp" style="font-size:22px;letter-spacing:2px;font-weight:700">${esc(r.codigo)}</code><button class="b sm" id="ycp">Copiar</button></div></div>`;
             $('#ycp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(r.codigo); $('#ycp').textContent = 'Copiado'; };
           } catch (e) { alertar(e.message); }
         };

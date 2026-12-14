@@ -483,8 +483,11 @@ const ACCIONES = {
   },
   async adm_yape_codigo(b, u, req) {
     needAdmin(req);
-    const codigo = crypto.randomBytes(24).toString('hex');
-    await L.db().query('INSERT INTO app_config(clave,valor) VALUES($1,$2) ON CONFLICT (clave) DO UPDATE SET valor=EXCLUDED.valor', ['device_key', sha(codigo)]);
+    // Código corto y fácil de escribir: 8 caracteres sin letras confusas (0/O, 1/I/L), p. ej. K7PQ-9XMA
+    const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let c = ''; for (const n of crypto.randomBytes(8)) c += ABC[n % ABC.length];
+    const codigo = c.slice(0, 4) + '-' + c.slice(4);
+    await L.db().query('INSERT INTO app_config(clave,valor) VALUES($1,$2) ON CONFLICT (clave) DO UPDATE SET valor=EXCLUDED.valor', ['device_key', sha(normCodigo(codigo))]);
     await L.audit(req, 'dispositivo', 'Se generó un nuevo código para la app de notificaciones de Yape');
     return { codigo };
   },
@@ -562,10 +565,16 @@ async function conciliar(req) {
 
 /* API de la app del celular: /api/v1/payments/device/ping y /notifications (mismo contrato que la app Flutter) */
 async function claveDispositivoOk(k) {
-  if (typeof k !== 'string' || k.length < 16) return false;
+  if (typeof k !== 'string') return false;
+  k = normCodigo(k.replace(/^\s*bearer\s+/i, ''));
+  if (k.length < 8) return false;
   const h = sha(k), guardada = await cfg('device_key', ''), env = process.env.DEVICE_API_KEY;
   const igual = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
-  return (!!guardada && igual(h, guardada)) || (!!env && igual(h, sha(env)));
+  return (!!guardada && igual(h, guardada)) || (!!env && igual(h, sha(normCodigo(env))));
+}
+// Ignora espacios, guiones y mayúsculas/minúsculas al comparar el código
+function normCodigo(k) {
+  return String(k).replace(/[\s-]+/g, '').toUpperCase();
 }
 function leerYape(msg) {
   const m = msg.match(/S\/\.?\s*([0-9]+(?:[.,][0-9]{1,2})?)/i), e = msg.trim().match(/(?:yape!?\s*)?(.+?)\s+te\s+(?:envi[oó]|transfiri[oó]|deposit[oó])/i);
@@ -575,7 +584,7 @@ async function dispositivo(a, req, res) {
   const send = (st, o) => { res.statusCode = st; res.end(JSON.stringify(o)); };
   try {
     await L.ensureSchema();
-    if (!await claveDispositivoOk(req.headers['x-device-key'])) return send(401, { success: false, message: 'Código del dispositivo inválido.' });
+    if (!await claveDispositivoOk(req.headers['x-device-key'] || req.headers['authorization'])) return send(401, { success: false, message: 'Código del dispositivo inválido.' });
     if (a === 'dev_ping') { await L.db().query('SELECT 1'); return send(200, { success: true, data: { status: 'ok' } }); }
     if (req.method !== 'POST') return send(405, { success: false, message: 'Usa POST.' });
     const b = await readBody(req), det = [];
